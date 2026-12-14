@@ -8,3 +8,9 @@ win+安卓双端支持，解决安卓找不到好的解压软件问题
 融合隐写者，Apate,ENC 解密。
 常见的解压格式+编码支持高达100+！！！
 有问题可随时反馈，也可以对工具进行修改，好的修改可以合并~
+特别鸣谢：
+https://github.com/mcmilk/7-Zip-zstd
+https://github.com/peazip/PeaZip
+https://github.com/cenglin123/SteganographierGUI
+https://github.com/rippod/apate
+及ENC解密工具等
