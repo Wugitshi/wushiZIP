@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\缓存\构建\PC\bin\</BaseOutputPath>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\缓存\构建\PC\obj\</BaseIntermediateOutputPath>
-  </PropertyGroup>
-</Project>
