@@ -1,0 +1,64 @@
+{
+  "passed": 14,
+  "total": 14,
+  "allPassed": true,
+  "tests": [
+    {
+      "name": "encrypted ZIP learns verified encoding",
+      "passed": true
+    },
+    {
+      "name": "learned password snapshot is independent",
+      "passed": true
+    },
+    {
+      "name": "unencrypted ZIP does not learn submitted password",
+      "passed": true
+    },
+    {
+      "name": "wrong password failure does not learn",
+      "passed": true
+    },
+    {
+      "name": "encrypted 7z learns fixed-format password",
+      "passed": true
+    },
+    {
+      "name": "unencrypted 7z filename is not an encryption property",
+      "passed": true
+    },
+    {
+      "name": "GBK ZIP learns the successful byte encoding",
+      "passed": true
+    },
+    {
+      "name": "nested ENC and ZIP learn both actual passwords",
+      "passed": true
+    },
+    {
+      "name": "outer success followed by inner failure does not learn",
+      "passed": true
+    },
+    {
+      "name": "canceled before publication does not learn",
+      "passed": true
+    },
+    {
+      "name": "automatic merge deduplicates text and preserves all existing metadata",
+      "passed": true
+    },
+    {
+      "name": "automatic merge leaves input records unchanged",
+      "passed": true
+    },
+    {
+      "name": "archive input remains unchanged",
+      "passed": true
+    },
+    {
+      "name": "logs contain no learned passwords",
+      "passed": true
+    }
+  ],
+  "实机验证": false
+}

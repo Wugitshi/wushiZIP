@@ -1,0 +1,58 @@
+[
+  {
+    "path": "platforms;android-35",
+    "host": null,
+    "url": "https://dl.google.com/android/repository/platform-35_r02.zip",
+    "size": 64273788,
+    "sha1": "0bb560a90a7a2cbd0dd8348224d518b638fe7949"
+  },
+  {
+    "path": "ndk;27.2.12479018",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/android-ndk-r27c-windows.zip",
+    "size": 781511249,
+    "sha1": "ac5f7762764b1f15341094e148ad4f847d050c38"
+  },
+  {
+    "path": "ndk;26.1.10909125",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/android-ndk-r26b-windows.zip",
+    "size": 661624075,
+    "sha1": "17453c61a59e848cffb8634f2c7b322417f1732e"
+  },
+  {
+    "path": "build-tools;35.0.1",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/build-tools_r35.0.1_windows.zip",
+    "size": 59876477,
+    "sha1": "1cbfa5564b62504a1111352edda35914cf723a20"
+  },
+  {
+    "path": "build-tools;35.0.0",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/build-tools_r35_windows.zip",
+    "size": 59878107,
+    "sha1": "af059bb67cf7786f45ee0db85e2d24985df1b4b6"
+  },
+  {
+    "path": "cmdline-tools;latest",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/commandlinetools-win-17093898_latest.zip",
+    "size": 148405829,
+    "sha1": "967ec3b35648fec8bb5720e2745b04073767a1ce"
+  },
+  {
+    "path": "platform-tools",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip",
+    "size": 8186951,
+    "sha1": "1f41bf0a29e264e62226a9800c7e5b7c0f2b39e8"
+  },
+  {
+    "path": "platform-tools",
+    "host": "windows",
+    "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",
+    "size": 8188601,
+    "sha1": "7fea85bc18d0480bc81d3603952d666f49496e5a"
+  }
+]

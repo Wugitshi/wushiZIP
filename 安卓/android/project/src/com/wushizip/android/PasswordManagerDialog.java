@@ -1,0 +1,22 @@
+package com.wushizip.android;
+import android.app.*;
+import android.widget.*;
+import com.wushizip.core.PasswordItem;
+import java.util.*;
+import java.util.function.*;
+
+final class PasswordManagerDialog {
+    private static List<PasswordItem> copy(List<PasswordItem> entries){List<PasswordItem> result=new ArrayList<>();for(PasswordItem item:entries)result.add(new PasswordItem(item.password,item.note,item.encoding,item.enabled));return result;}
+    static void show(Activity activity,List<PasswordItem> original,Consumer<List<PasswordItem>> changed,IntConsumer edit,Runnable importText){
+        List<PasswordItem> entries=copy(original);Deque<List<PasswordItem>> history=new ArrayDeque<>();Set<Integer> visible=new HashSet<>();boolean[] restored={false};PasswordStore store=new PasswordStore(activity);
+        LinearLayout fields=new LinearLayout(activity);fields.setOrientation(1);ListView list=new ListView(activity);list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);fields.addView(list,new LinearLayout.LayoutParams(-1,(int)(300*activity.getResources().getDisplayMetrics().density)));
+        Runnable refresh=()->{List<String> rows=new ArrayList<>();for(int i=0;i<entries.size();i++){PasswordItem item=entries.get(i);rows.add((item.enabled?"✓ ":"○ ")+(item.note.isEmpty()?"密码 "+(i+1):item.note)+" · "+(visible.contains(i)?item.password:"••••••••")+" · "+(item.encoding.isEmpty()?"全局编码":item.encoding));}list.setAdapter(new ArrayAdapter<>(activity,android.R.layout.simple_list_item_multiple_choice,rows));};refresh.run();
+        java.util.function.Supplier<List<Integer>> selection=()->{List<Integer> indexes=new ArrayList<>();for(int i=0;i<entries.size();i++)if(list.isItemChecked(i))indexes.add(i);return indexes;};
+        LinearLayout actions=new LinearLayout(activity);fields.addView(actions);Button all=new Button(activity),show=new Button(activity),delete=new Button(activity);all.setText("全选");show.setText("显示所选");delete.setText("删除所选");for(Button button:Arrays.asList(all,show,delete))actions.addView(button,new LinearLayout.LayoutParams(0,-2,1));
+        all.setOnClickListener(v->{for(int i=0;i<entries.size();i++)list.setItemChecked(i,true);});show.setOnClickListener(v->{List<Integer> indexes=selection.get();boolean reveal=false;for(int index:indexes)if(!visible.contains(index))reveal=true;for(int index:indexes)if(reveal)visible.add(index);else visible.remove(index);refresh.run();for(int index:indexes)list.setItemChecked(index,true);show.setText(reveal?"隐藏所选":"显示所选");});
+        delete.setOnClickListener(v->{List<Integer> indexes=selection.get();if(indexes.isEmpty())return;List<PasswordItem> previous=copy(entries);indexes.sort(Collections.reverseOrder());for(int index:indexes)entries.remove(index);try{store.save(entries);history.push(previous);int limit=Math.max(2,Math.min(64,1000000/Math.max(1,previous.size())));while(history.size()>limit)history.removeLast();visible.clear();refresh.run();changed.accept(copy(entries));}catch(Exception error){entries.clear();entries.addAll(previous);Toast.makeText(activity,"删除未保存："+error.getMessage(),Toast.LENGTH_LONG).show();refresh.run();}});
+        LinearLayout secondary=new LinearLayout(activity);fields.addView(secondary);Button undo=new Button(activity),editButton=new Button(activity);undo.setText("撤回上一步");editButton.setText("编辑所选");secondary.addView(undo,new LinearLayout.LayoutParams(0,-2,1));secondary.addView(editButton,new LinearLayout.LayoutParams(0,-2,1));
+        undo.setOnClickListener(v->{try{List<PasswordItem> previous;if(!history.isEmpty())previous=history.peek();else if(!restored[0])previous=store.previousSave();else return;store.save(previous);if(!history.isEmpty())history.pop();restored[0]=true;entries.clear();entries.addAll(copy(previous));visible.clear();refresh.run();changed.accept(copy(entries));}catch(Exception error){Toast.makeText(activity,"无法撤回："+error.getMessage(),Toast.LENGTH_LONG).show();}});
+        AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("密码本 · 多选与显示").setView(fields).setPositiveButton("添加",(d,w)->edit.accept(-1)).setNeutralButton("导入",(d,w)->importText.run()).setNegativeButton("关闭",null).create();editButton.setOnClickListener(v->{List<Integer> indexes=selection.get();if(indexes.size()!=1){Toast.makeText(activity,"编辑时请选择一条密码",Toast.LENGTH_SHORT).show();return;}dialog.dismiss();edit.accept(indexes.get(0));});UiEffects.dialog(dialog);dialog.show();
+    }
+}

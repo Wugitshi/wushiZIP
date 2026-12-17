@@ -1,0 +1,8 @@
+自动保存密码的14项主机验证
+运行 android/run_learn_checks.py。依赖本工程依赖JAR、Android API35、ECJ和兼容JDK。
+测试凭据与加密样本由运行者提供，源码不含凭据或密钥。
+设置 WUSHIZIP_TEST_PASSWORD、WUSHIZIP_TEST_ENC_PASSWORD、WUSHIZIP_TEST_GBK_PASSWORD、WUSHIZIP_TEST_OUTER_PASSWORD、WUSHIZIP_TEST_WRONG_PASSWORD、WUSHIZIP_TEST_NEW_PASSWORD 六个环境变量。
+WUSHIZIP_TEST_TOOL 指向主机可执行的7-Zip ZS组件，WUSHIZIP_TEST_FIXTURES 指向含 AES 密码包.zip、普通压缩.zip、加密文件名.7z、一键联合 三合一.7z 的样本目录；WUSHIZIP_TEST_GBK_ZIP 指向使用GBK密码字节的aes-gbk.zip。WUSHIZIP_TEST_OUTPUT 可指定隔离测试输出目录。
+密码变量须与对应样本匹配；OUTER_PASSWORD用于临时制作测试样本，WRONG_PASSWORD必须与加密样本密码不同，NEW_PASSWORD用于内存合并测试。
+结果保存在 android-learn-tests/results.json，配套 validation/learn-tests.json 是发布前的14项通过记录。
+测试覆盖真实ZIP/7z/ENC解压和纯合并逻辑，不代替AndroidKeyStore、界面或SAF文件目录的实机验证。

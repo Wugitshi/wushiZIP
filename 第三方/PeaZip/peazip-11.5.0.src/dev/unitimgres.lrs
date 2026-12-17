@@ -1,0 +1,77 @@
+{ This is an automatically generated lazarus resource file }
+
+LazarusResources.Add('TFormImgRes','FORMDATA',[
+  'TPF0'#11'TFormImgRes'#10'FormImgRes'#4'Left'#3' '#2#6'Height'#3'x'#1#3'Top'#3
+  +#236#1#5'Width'#3'X'#2#8'AutoSize'#9#7'Caption'#6#6'Resize'#12'ClientHeight'
+  +#3'x'#1#11'ClientWidth'#3'X'#2#5'Color'#7#8'clWindow'#21'Constraints.MinHeig'
+  +'ht'#3'w'#1#20'Constraints.MinWidth'#3'X'#2#13'DesignTimePPI'#2'x'#8'Positio'
+  +'n'#7#16'poMainFormCenter'#8'ShowHint'#9#10'LCLVersion'#6#7'4.2.0.0'#8'OnCre'
+  +'ate'#7#10'FormCreate'#0#12'TButtonPanel'#17'ButtonPanelImgRes'#4'Left'#2#15
+  +#6'Height'#2#30#3'Top'#3'K'#1#5'Width'#3':'#2#18'BorderSpacing.Left'#2#15#19
+  +'BorderSpacing.Right'#2#15#20'BorderSpacing.Bottom'#2#15#20'BorderSpacing.Ar'
+  +'ound'#2#0#13'OKButton.Name'#6#8'OKButton'#23'OKButton.DefaultCaption'#9#15
+  +'HelpButton.Name'#6#10'HelpButton'#25'HelpButton.DefaultCaption'#9#18'HelpBu'
+  +'tton.Enabled'#8#16'CloseButton.Name'#6#11'CloseButton'#26'CloseButton.Defau'
+  +'ltCaption'#9#19'CloseButton.Enabled'#8#17'CancelButton.Name'#6#12'CancelBut'
+  +'ton'#27'CancelButton.DefaultCaption'#9#8'TabOrder'#2#0#11'ShowButtons'#11#4
+  +'pbOK'#8'pbCancel'#0#10'ShowGlyphs'#11#0#9'ShowBevel'#8#0#6'TImage'#15'Image'
+  +'InfoImgRes'#22'AnchorSideLeft.Control'#7#17'ButtonPanelImgRes'#21'AnchorSid'
+  +'eTop.Control'#7#17'ButtonPanelImgRes'#18'AnchorSideTop.Side'#7#9'asrCenter'
+  +#6'Cursor'#7#11'crHandPoint'#4'Left'#2#0#6'Height'#2#20#3'Top'#2#5#5'Width'#2
+  +#20#11'Transparent'#9#7'OnClick'#7#20'ImageInfoImgResClick'#0#0#0#6'TPanel'
+  +#11'PanelImgRes'#22'AnchorSideLeft.Control'#7#5'Owner'#21'AnchorSideTop.Cont'
+  +'rol'#7#5'Owner'#23'AnchorSideRight.Control'#7#5'Owner'#20'AnchorSideRight.S'
+  +'ide'#7#9'asrBottom'#24'AnchorSideBottom.Control'#7#17'ButtonPanelImgRes'#4
+  +'Left'#2#0#6'Height'#3'-'#1#3'Top'#2#0#5'Width'#3'X'#2#7'Anchors'#11#5'akTop'
+  +#6'akLeft'#7'akRight'#8'akBottom'#0#8'AutoSize'#9#20'BorderSpacing.Bottom'#2
+  +#30#10'BevelOuter'#7#6'bvNone'#12'ClientHeight'#3'-'#1#11'ClientWidth'#3'X'#2
+  +#16'ParentBackground'#8#8'TabOrder'#2#1#0#9'TSpinEdit'#9'SpinEditW'#22'Ancho'
+  +'rSideLeft.Control'#7#6'LabelW'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'An'
+  +'chorSideTop.Control'#7#14'ComboBoxAction'#18'AnchorSideTop.Side'#7#9'asrBot'
+  +'tom'#4'Left'#2'N'#6'Height'#2#28#3'Top'#2'X'#5'Width'#2's'#18'BorderSpacing'
+  +'.Left'#2#8#17'BorderSpacing.Top'#2#30#8'MaxValue'#4#0#250#0#0#8'MinValue'#2
+  +#1#8'TabOrder'#2#1#5'Value'#3#0#4#8'OnChange'#7#15'SpinEditWChange'#0#0#9'TS'
+  +'pinEdit'#9'SpinEditH'#22'AnchorSideLeft.Control'#7#6'LabelH'#19'AnchorSideL'
+  +'eft.Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7#9'SpinEditW'#4'Left'#3
+  +#5#1#6'Height'#2#28#3'Top'#2'X'#5'Width'#2's'#18'BorderSpacing.Left'#2#8#8'M'
+  +'axValue'#4#0#250#0#0#8'MinValue'#2#1#8'TabOrder'#2#2#5'Value'#3#0#3#8'OnCha'
+  +'nge'#7#15'SpinEditHChange'#0#0#9'TCheckBox'#15'CheckBoxPercent'#22'AnchorSi'
+  +'deLeft.Control'#7#9'SpinEditH'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'An'
+  +'chorSideTop.Control'#7#9'SpinEditW'#18'AnchorSideTop.Side'#7#9'asrCenter'#4
+  +'Left'#3#140#1#6'Height'#2#24#3'Top'#2'Z'#5'Width'#2'!'#18'BorderSpacing.Lef'
+  +'t'#2#20#17'BorderSpacing.Top'#2#15#7'Caption'#6#1'%'#8'TabOrder'#2#3#8'OnCh'
+  +'ange'#7#21'CheckBoxPercentChange'#0#0#9'TCheckBox'#19'CheckBoxAspectRatio'
+  +#22'AnchorSideLeft.Control'#7#6'LabelW'#21'AnchorSideTop.Control'#7#9'SpinEd'
+  +'itW'#18'AnchorSideTop.Side'#7#9'asrBottom'#4'Left'#2#30#6'Height'#2#24#3'To'
+  +'p'#3#131#0#5'Width'#3#161#0#17'BorderSpacing.Top'#2#15#7'Caption'#6#21'Main'
+  +'tain aspect ratio'#7'Checked'#9#5'State'#7#9'cbChecked'#8'TabOrder'#2#4#7'O'
+  +'nClick'#7#24'CheckBoxAspectRatioClick'#0#0#6'TLabel'#6'LabelW'#22'AnchorSid'
+  +'eLeft.Control'#7#14'ComboBoxAction'#21'AnchorSideTop.Control'#7#9'SpinEditW'
+  +#18'AnchorSideTop.Side'#7#9'asrCenter'#4'Left'#2#30#6'Height'#2#20#3'Top'#2
+  +'\'#5'Width'#2'('#7'Caption'#6#5'Width'#0#0#6'TLabel'#6'LabelH'#22'AnchorSid'
+  +'eLeft.Control'#7#9'SpinEditW'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'Anc'
+  +'horSideTop.Control'#7#6'LabelW'#4'Left'#3#208#0#6'Height'#2#20#3'Top'#2'\'#5
+  +'Width'#2'-'#18'BorderSpacing.Left'#2#15#7'Caption'#6#6'Heigth'#0#0#9'TCombo'
+  +'Box'#15'ComboBoxConvert'#22'AnchorSideLeft.Control'#7#12'LabelConvert'#19'A'
+  +'nchorSideLeft.Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7#19'CheckBoxA'
+  +'spectRatio'#18'AnchorSideTop.Side'#7#9'asrBottom'#4'Left'#2'Y'#6'Height'#2
+  +#28#3'Top'#3#170#0#5'Width'#2's'#18'BorderSpacing.Left'#2#8#17'BorderSpacing'
+  +'.Top'#2#15#10'ItemHeight'#2#20#9'ItemIndex'#2#0#13'Items.Strings'#1#6#2'No'
+  +#6#3'BMP'#6#3'ICO'#6#4'JPEG'#6#3'PNG'#6#4'TIFF'#6#3'PPM'#6#3'XPM'#0#5'Style'
+  +#7#14'csDropDownList'#8'TabOrder'#2#5#4'Text'#6#2'No'#8'OnChange'#7#21'Combo'
+  +'BoxConvertChange'#0#0#6'TLabel'#12'LabelConvert'#22'AnchorSideLeft.Control'
+  +#7#6'LabelW'#21'AnchorSideTop.Control'#7#15'ComboBoxConvert'#18'AnchorSideTo'
+  +'p.Side'#7#9'asrCenter'#4'Left'#2#30#6'Height'#2#20#3'Top'#3#174#0#5'Width'#2
+  +'3'#7'Caption'#6#7'Convert'#0#0#9'TSpinEdit'#9'SpinEditJ'#22'AnchorSideLeft.'
+  +'Control'#7#15'ComboBoxConvert'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'An'
+  +'chorSideTop.Control'#7#15'ComboBoxConvert'#18'AnchorSideTop.Side'#7#9'asrCe'
+  ,'nter'#4'Left'#3#212#0#6'Height'#2#28#3'Top'#3#170#0#5'Width'#2'Z'#18'Border'
+  +'Spacing.Left'#2#8#8'TabOrder'#2#6#5'Value'#2'Z'#7'Visible'#8#0#0#9'TComboBo'
+  +'x'#14'ComboBoxAction'#22'AnchorSideLeft.Control'#7#11'PanelImgRes'#21'Ancho'
+  +'rSideTop.Control'#7#11'PanelImgRes'#20'AnchorSideRight.Side'#7#9'asrBottom'
+  +#4'Left'#2#30#6'Height'#2#28#3'Top'#2#30#5'Width'#3#244#1#18'BorderSpacing.L'
+  +'eft'#2#30#17'BorderSpacing.Top'#2#30#10'ItemHeight'#2#20#9'ItemIndex'#2#1#13
+  +'Items.Strings'#1#6#4'Keep'#6#6'Resize'#6#6'Fit to'#6#14'Fit to largest'#0#5
+  +'Style'#7#14'csDropDownList'#8'TabOrder'#2#0#4'Text'#6#6'Resize'#8'OnChange'
+  +#7#20'ComboBoxActionChange'#0#0#0#0
+]);

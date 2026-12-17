@@ -1,0 +1,2 @@
+Scripts in this folder can be copied in the same path of PeaZip executable, and used as PeaZip aliases in "Open with" menu to directly point to specific functions (Add, Extract...).
+A few commonly used actions are featured: existing scripts can be used as sample to create scripts for other actions documented in PeaZip's help file, in "Customisation and scripting" chapter.

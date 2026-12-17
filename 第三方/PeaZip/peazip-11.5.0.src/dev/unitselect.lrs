@@ -1,0 +1,59 @@
+{ This is an automatically generated lazarus resource file }
+
+LazarusResources.Add('TFormSelect','FORMDATA',[
+  'TPF0'#11'TFormSelect'#10'FormSelect'#4'Left'#3'4'#3#6'Height'#3#20#1#3'Top'#3
+  +#128#2#5'Width'#3'X'#2#8'AutoSize'#9#7'Caption'#6#6'Select'#12'ClientHeight'
+  +#3#20#1#11'ClientWidth'#3'X'#2#5'Color'#7#8'clWindow'#21'Constraints.MinHeig'
+  +'ht'#3#19#1#20'Constraints.MinWidth'#3'X'#2#13'DesignTimePPI'#2'x'#8'Positio'
+  +'n'#7#16'poMainFormCenter'#10'LCLVersion'#6#7'4.2.0.0'#0#12'TButtonPanel'#17
+  +'ButtonPanelSelect'#22'AnchorSideLeft.Control'#7#5'Owner'#23'AnchorSideRight'
+  +'.Control'#7#5'Owner'#4'Left'#2#15#6'Height'#2#30#3'Top'#3#231#0#5'Width'#3
+  +':'#2#18'BorderSpacing.Left'#2#15#19'BorderSpacing.Right'#2#15#20'BorderSpac'
+  +'ing.Bottom'#2#15#20'BorderSpacing.Around'#2#0#13'OKButton.Name'#6#8'OKButto'
+  +'n'#23'OKButton.DefaultCaption'#9#15'HelpButton.Name'#6#10'HelpButton'#25'He'
+  +'lpButton.DefaultCaption'#9#18'HelpButton.Enabled'#8#16'CloseButton.Name'#6
+  +#11'CloseButton'#26'CloseButton.DefaultCaption'#9#19'CloseButton.Enabled'#8
+  +#17'CancelButton.Name'#6#12'CancelButton'#27'CancelButton.DefaultCaption'#9#8
+  +'TabOrder'#2#0#11'ShowButtons'#11#4'pbOK'#8'pbCancel'#0#10'ShowGlyphs'#11#0#9
+  +'ShowBevel'#8#0#0#6'TPanel'#11'PanelSelect'#22'AnchorSideLeft.Control'#7#5'O'
+  +'wner'#21'AnchorSideTop.Control'#7#5'Owner'#23'AnchorSideRight.Control'#7#5
+  +'Owner'#20'AnchorSideRight.Side'#7#9'asrBottom'#24'AnchorSideBottom.Control'
+  +#7#17'ButtonPanelSelect'#4'Left'#2#0#6'Height'#3#201#0#3'Top'#2#0#5'Width'#3
+  +'X'#2#7'Anchors'#11#5'akTop'#6'akLeft'#7'akRight'#8'akBottom'#0#8'AutoSize'#9
+  +#20'BorderSpacing.Bottom'#2#30#10'BevelOuter'#7#6'bvNone'#12'ClientHeight'#3
+  +#201#0#11'ClientWidth'#3'X'#2#16'ParentBackground'#8#8'TabOrder'#2#1#0#9'TCo'
+  +'mboBox'#15'ComboBoxSelect1'#22'AnchorSideLeft.Control'#7#15'ComboBoxSelect2'
+  +#21'AnchorSideTop.Control'#7#15'ComboBoxSelect2'#18'AnchorSideTop.Side'#7#9
+  +'asrBottom'#23'AnchorSideRight.Control'#7#15'ComboBoxSelect2'#20'AnchorSideR'
+  +'ight.Side'#7#9'asrBottom'#4'Left'#2#30#6'Height'#2#28#3'Top'#2'I'#5'Width'#3
+  +#28#2#7'Anchors'#11#5'akTop'#6'akLeft'#7'akRight'#0#17'BorderSpacing.Top'#2
+  +#15#13'DropDownCount'#2#24#10'ItemHeight'#2#20#5'Style'#7#14'csDropDownList'
+  +#8'TabOrder'#2#1#0#0#9'TComboBox'#15'ComboBoxSelect2'#22'AnchorSideLeft.Cont'
+  +'rol'#7#11'PanelSelect'#21'AnchorSideTop.Control'#7#11'PanelSelect'#23'Ancho'
+  +'rSideRight.Control'#7#11'PanelSelect'#20'AnchorSideRight.Side'#7#9'asrBotto'
+  +'m'#4'Left'#2#30#6'Height'#2#28#3'Top'#2#30#5'Width'#3#28#2#7'Anchors'#11#5
+  +'akTop'#6'akLeft'#7'akRight'#0#18'BorderSpacing.Left'#2#30#17'BorderSpacing.'
+  +'Top'#2#30#19'BorderSpacing.Right'#2#30#10'ItemHeight'#2#20#5'Style'#7#14'cs'
+  +'DropDownList'#8'TabOrder'#2#0#0#0#6'TLabel'#14'LabelSelectAll'#22'AnchorSid'
+  +'eLeft.Control'#7#15'ComboBoxSelect2'#21'AnchorSideTop.Control'#7#15'ComboBo'
+  +'xSelect1'#18'AnchorSideTop.Side'#7#9'asrBottom'#6'Cursor'#7#11'crHandPoint'
+  +#4'Left'#2#30#6'Height'#2#20#3'Top'#3#131#0#5'Width'#2'<'#17'BorderSpacing.T'
+  +'op'#2#30#7'Caption'#6#10'Select all'#10'Font.Color'#4#17'U'#204#0#10'Parent'
+  +'Font'#8#7'OnClick'#7#19'LabelSelectAllClick'#0#0#6'TLabel'#17'LabelSelectIn'
+  +'vert'#22'AnchorSideLeft.Control'#7#17'LabelSelectSpacer'#19'AnchorSideLeft.'
+  +'Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7#14'LabelSelectAll'#18'Anch'
+  +'orSideTop.Side'#7#9'asrCenter'#6'Cursor'#7#11'crHandPoint'#4'Left'#2'~'#6'H'
+  +'eight'#2#20#3'Top'#3#131#0#5'Width'#2'd'#18'BorderSpacing.Left'#2#15#7'Capt'
+  +'ion'#6#16'Invert selection'#10'Font.Color'#4#17'U'#204#0#10'ParentFont'#8#7
+  +'OnClick'#7#22'LabelSelectInvertClick'#0#0#6'TLabel'#17'LabelSelectSpacer'#22
+  +'AnchorSideLeft.Control'#7#14'LabelSelectAll'#19'AnchorSideLeft.Side'#7#9'as'
+  +'rBottom'#21'AnchorSideTop.Control'#7#14'LabelSelectAll'#18'AnchorSideTop.Si'
+  +'de'#7#9'asrCenter'#4'Left'#2'i'#6'Height'#2#20#3'Top'#3#131#0#5'Width'#2#6
+  +#18'BorderSpacing.Left'#2#15#7'Caption'#6#1'/'#10'ParentFont'#8#0#0#6'TLabel'
+  +#15'LabelSelectSort'#22'AnchorSideLeft.Control'#7#14'LabelSelectAll'#21'Anch'
+  +'orSideTop.Control'#7#14'LabelSelectAll'#18'AnchorSideTop.Side'#7#9'asrBotto'
+  +'m'#6'Cursor'#7#11'crHandPoint'#4'Left'#2#30#6'Height'#2#20#3'Top'#3#166#0#5
+  +'Width'#2'n'#17'BorderSpacing.Top'#2#15#7'Caption'#6#17'Sort by selection'#10
+  +'Font.Color'#4#17'U'#204#0#10'ParentFont'#8#7'OnClick'#7#20'LabelSelectSortC'
+  +'lick'#0#0#0#0
+]);

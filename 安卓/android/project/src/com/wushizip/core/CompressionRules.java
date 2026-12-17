@@ -1,0 +1,13 @@
+package com.wushizip.core;
+import java.io.*;
+import java.util.*;
+
+public final class CompressionRules {
+    public static final List<String> LABELS=Arrays.asList("LZMA2 [std]","LZMA [std]","PPMd [std]","BZip2 [std]","Deflate [std]","Deflate64 [std]","Zstandard","Brotli","LZ4","LZ5","Lizard, FastLZ4","Lizard, LIZv1","Lizard, FastLZ4 + Huffman","Lizard, LIZv1 + Huffman","Copy [std]","LZMA2, Fast [std]");
+    public static final List<String> SOLID=Arrays.asList("Auto","非固实","固实","16M","32M","64M","128M","256M","512M","1G","2G","4G","8G","16G","32G","64G","5%","10%","20%","25%","50%","75%","100%");
+    public static String nativeMethod(String value){if(value.equals("LZMA2, Fast [std]"))return "FLZMA2";if(value.equals("Zstandard"))return "ZSTD";if(value.equals("Brotli"))return "BROTLI";if(value.startsWith("Lizard,"))return "LIZARD";return value.replace(" [std]","");}
+    public static int[] quality(String method){if(method.equals("Lizard, FastLZ4"))return new int[]{10,19};if(method.equals("Lizard, LIZv1"))return new int[]{20,29};if(method.equals("Lizard, FastLZ4 + Huffman"))return new int[]{30,39};if(method.equals("Lizard, LIZv1 + Huffman"))return new int[]{40,49};switch(nativeMethod(method)){case "ZSTD":return new int[]{1,22};case "BROTLI":return new int[]{0,11};case "LZ4":return new int[]{1,12};case "LZ5":return new int[]{1,15};case "LIZARD":return new int[]{10,49};case "FLZMA2":return new int[]{0,10};case "Copy":return new int[]{0,0};default:return new int[]{0,9};}}
+    public static int dictionaryMax(String method){switch(nativeMethod(method)){case "LZMA":case "LZMA2":case "PPMd":return 4095;case "FLZMA2":return 1024;default:return 0;}}
+    public static void validate(String method,int quality,int dictionary)throws IOException{int[] range=quality(method);if(quality>=0&&(quality<range[0]||quality>range[1]))throw new IOException("编码质量范围为 "+range[0]+"–"+range[1]);int max=dictionaryMax(method);if(dictionary<0||dictionary>max)throw new IOException(max==0?"此编码不支持自定义字典":"字典范围 1–"+max+" MiB，0 默认");}
+    public static String solid(String value,long bytes)throws IOException{value=value.trim();if(value.isEmpty()||value.equalsIgnoreCase("Auto"))return null;if(Arrays.asList("非固实","off","non-solid").contains(value))return "-ms=off";if(Arrays.asList("固实","on","solid").contains(value))return "-ms=on";if(value.endsWith("%")){int percent;try{percent=Integer.parseInt(value.substring(0,value.length()-1));}catch(NumberFormatException error){throw new IOException("固实百分比无效");}if(percent<1||percent>100)throw new IOException("固实百分比范围 1%–100%");long size=bytes/100*percent+bytes%100*percent/100;return size==0?"-ms=off":"-ms="+size+"b";}return "-ms="+ArchiveParts.parse(value)+"b";}
+}

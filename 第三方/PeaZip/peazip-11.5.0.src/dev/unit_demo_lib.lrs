@@ -1,0 +1,26 @@
+{ This is an automatically generated lazarus resource file }
+
+LazarusResources.Add('TForm_demo_lib','FORMDATA',[
+  'TPF0'#14'TForm_demo_lib'#13'Form_demo_lib'#4'Left'#3#212#0#6'Height'#3#182#0
+  +#3'Top'#3#195#0#5'Width'#3#244#1#18'HorzScrollBar.Page'#3#143#1#18'VertScrol'
+  +'lBar.Page'#3#23#1#13'ActiveControl'#7#13'ButtonDemoPea'#7'Caption'#6#23'Use'
+  +' pea unit as library'#12'ClientHeight'#3#182#0#11'ClientWidth'#3#244#1#13'D'
+  +'esignTimePPI'#2'x'#8'ShowHint'#9#10'LCLVersion'#6#7'4.2.0.0'#0#7'TButton'#13
+  +'ButtonDemoPea'#21'AnchorSideTop.Control'#7#5'Owner'#4'Left'#2#10#6'Height'#2
+  +'L'#4'Hint'#12'J'#1#0#0'Archive sourcecode .pas files, using compression and'
+  +' authenticated encryption'#13#10'Mode of operation BATCH: show the GUI, don'
+  +'''t ask for user interaction'#13#10'A non existing file is scheduled to be '
+  +'archived to show skipping and reporting features'#13#10'You should see a sp'
+  +'anned archive starting with volume units.000001.pea in current directory'#3
+  +'Top'#2#10#5'Width'#3#224#1#17'BorderSpacing.Top'#2#10#25'BorderSpacing.Inne'
+  +'rBorder'#2#5#7'Caption'#6#20'Demo: Pea as library'#8'TabOrder'#2#0#7'OnClic'
+  +'k'#7#18'ButtonDemoPeaClick'#0#0#7'TButton'#15'ButtonDemoUnPea'#21'AnchorSid'
+  +'eTop.Control'#7#13'ButtonDemoPea'#18'AnchorSideTop.Side'#7#9'asrBottom'#4'L'
+  +'eft'#2#10#6'Height'#2'L'#4'Hint'#6#217'Extract and authenticate unit .pea a'
+  +'rchive volumes in "units" folder, which you should see in current directory'
+  +#13#10'Mode of operation HIDDEN_REPORT: don''t show the GUI, don''t ask for '
+  +'user interaction, autosave job report'#3'Top'#2'`'#5'Width'#3#224#1#17'Bord'
+  +'erSpacing.Top'#2#10#25'BorderSpacing.InnerBorder'#2#5#7'Caption'#6#22'Demo:'
+  +' UnPea as library'#8'TabOrder'#2#1#7'OnClick'#7#20'ButtonDemoUnPeaClick'#0#0
+  +#0
+]);

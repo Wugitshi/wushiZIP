@@ -1,0 +1,3 @@
+WhirlpoolDigest.java 来自 bcgit/bc-java r1rv58，包名改为 sse.org.bouncycastle 以适配已捆绑的 SSE 依赖。
+源码链接：https://github.com/bcgit/bc-java/blob/r1rv58/core/src/main/java/org/bouncycastle/crypto/digests/WhirlpoolDigest.java
+Bouncy Castle 使用 MIT 许可，见项目许可页 https://www.bouncycastle.org/licence.html 。

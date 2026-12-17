@@ -1,0 +1,53 @@
+{ This is an automatically generated lazarus resource file }
+
+LazarusResources.Add('TFormDrop','FORMDATA',[
+  'TPF0'#9'TFormDrop'#8'FormDrop'#4'Left'#3#236#3#6'Height'#3#201#0#3'Top'#3#218
+  +#2#5'Width'#3#144#1#10'AlphaBlend'#9#15'AlphaBlendValue'#3#128#0#11'BorderSt'
+  +'yle'#7#6'bsNone'#7'Caption'#6#8'FormDrop'#12'ClientHeight'#3#201#0#11'Clien'
+  +'tWidth'#3#144#1#13'DesignTimePPI'#2'x'#10'LCLVersion'#6#7'4.2.0.0'#0#6'TPan'
+  +'el'#13'PanelDragDrop'#22'AnchorSideLeft.Control'#7#5'Owner'#21'AnchorSideTo'
+  +'p.Control'#7#5'Owner'#23'AnchorSideRight.Control'#7#5'Owner'#20'AnchorSideR'
+  +'ight.Side'#7#9'asrBottom'#24'AnchorSideBottom.Control'#7#5'Owner'#21'Anchor'
+  +'SideBottom.Side'#7#9'asrBottom'#4'Left'#2#0#6'Height'#3#201#0#3'Top'#2#0#5
+  +'Width'#3#144#1#7'Anchors'#11#5'akTop'#6'akLeft'#7'akRight'#8'akBottom'#0#10
+  +'BevelOuter'#7#6'bvNone'#12'ClientHeight'#3#201#0#11'ClientWidth'#3#144#1#11
+  +'ParentColor'#8#8'TabOrder'#2#0#0#6'TShape'#13'ShapeDragDrop'#22'AnchorSideL'
+  +'eft.Control'#7#13'PanelDragDrop'#21'AnchorSideTop.Control'#7#13'PanelDragDr'
+  +'op'#23'AnchorSideRight.Control'#7#13'PanelDragDrop'#20'AnchorSideRight.Side'
+  +#7#9'asrBottom'#24'AnchorSideBottom.Control'#7#13'PanelDragDrop'#21'AnchorSi'
+  +'deBottom.Side'#7#9'asrBottom'#4'Left'#2#0#6'Height'#3#201#0#3'Top'#2#0#5'Wi'
+  +'dth'#3#144#1#7'Anchors'#11#5'akTop'#6'akLeft'#7'akRight'#8'akBottom'#0#11'B'
+  +'rush.Color'#4#192#205#219#0#9'Pen.Color'#4#154#180#209#0#0#0#6'TImage'#11'I'
+  +'mageDragOp'#22'AnchorSideLeft.Control'#7#13'PanelDragDrop'#21'AnchorSideTop'
+  +'.Control'#7#13'PanelDragDrop'#4'Left'#2#30#6'Height'#2'('#3'Top'#2#30#5'Wid'
+  +'th'#2'('#18'BorderSpacing.Left'#2#30#17'BorderSpacing.Top'#2#30#11'Transpar'
+  +'ent'#9#0#0#6'TLabel'#14'LabelDragTitle'#22'AnchorSideLeft.Control'#7#11'Ima'
+  +'geDragOp'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7
+  +#11'ImageDragOp'#18'AnchorSideTop.Side'#7#9'asrCenter'#23'AnchorSideRight.Co'
+  +'ntrol'#7#13'PanelDragDrop'#20'AnchorSideRight.Side'#7#9'asrBottom'#4'Left'#2
+  +'U'#6'Height'#2#20#3'Top'#2'('#5'Width'#3#29#1#7'Anchors'#11#5'akTop'#6'akLe'
+  +'ft'#7'akRight'#0#18'BorderSpacing.Left'#2#15#19'BorderSpacing.Right'#2#30#7
+  +'Caption'#6#6'Label1'#8'WordWrap'#9#0#0#6'TImage'#15'ImageDragFolder'#22'Anc'
+  +'horSideLeft.Control'#7#14'LabelDragTitle'#21'AnchorSideTop.Control'#7#15'La'
+  +'belDragFolder'#18'AnchorSideTop.Side'#7#9'asrCenter'#23'AnchorSideRight.Con'
+  +'trol'#7#11'ImageDragOp'#20'AnchorSideRight.Side'#7#9'asrBottom'#4'Left'#2'U'
+  +#6'Height'#2#20#3'Top'#2'P'#5'Width'#2#20#11'Transparent'#9#0#0#6'TImage'#13
+  +'ImageDragFile'#22'AnchorSideLeft.Control'#7#14'LabelDragTitle'#21'AnchorSid'
+  +'eTop.Control'#7#13'LabelDragFile'#18'AnchorSideTop.Side'#7#9'asrCenter'#23
+  +'AnchorSideRight.Control'#7#11'ImageDragOp'#20'AnchorSideRight.Side'#7#9'asr'
+  +'Bottom'#4'Left'#2'U'#6'Height'#2#20#3'Top'#2'n'#5'Width'#2#20#11'Transparen'
+  +'t'#9#0#0#6'TLabel'#13'LabelDragFile'#22'AnchorSideLeft.Control'#7#13'ImageD'
+  +'ragFile'#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7
+  +#15'LabelDragFolder'#18'AnchorSideTop.Side'#7#9'asrBottom'#23'AnchorSideRigh'
+  +'t.Control'#7#13'PanelDragDrop'#20'AnchorSideRight.Side'#7#9'asrBottom'#4'Le'
+  +'ft'#2'x'#6'Height'#2#20#3'Top'#2'n'#5'Width'#3#250#0#7'Anchors'#11#5'akTop'
+  +#6'akLeft'#7'akRight'#0#18'BorderSpacing.Left'#2#15#17'BorderSpacing.Top'#2
+  +#10#19'BorderSpacing.Right'#2#30#7'Caption'#6#6'Label1'#8'WordWrap'#9#0#0#6
+  +'TLabel'#15'LabelDragFolder'#22'AnchorSideLeft.Control'#7#15'ImageDragFolder'
+  +#19'AnchorSideLeft.Side'#7#9'asrBottom'#21'AnchorSideTop.Control'#7#14'Label'
+  +'DragTitle'#18'AnchorSideTop.Side'#7#9'asrBottom'#23'AnchorSideRight.Control'
+  +#7#13'PanelDragDrop'#20'AnchorSideRight.Side'#7#9'asrBottom'#4'Left'#2'x'#6
+  +'Height'#2#20#3'Top'#2'P'#5'Width'#3#250#0#7'Anchors'#11#5'akTop'#6'akLeft'#7
+  +'akRight'#0#18'BorderSpacing.Left'#2#15#17'BorderSpacing.Top'#2#20#19'Border'
+  +'Spacing.Right'#2#30#7'Caption'#6#6'Label1'#8'WordWrap'#9#0#0#0#0
+]);

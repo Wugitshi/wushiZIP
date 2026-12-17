@@ -1,0 +1,77 @@
+Secret Space Encryptor (GPL License v3)
+ 
+The whole project has to be considered to be licensed under the GNU General Public License v3
+https://www.gnu.org/licenses/gpl-3.0-standalone.html
+
+However, most components have one of the less restrictive licenses.
+These licences tree is listed below.
+
+==============================================================================================
+
+\
+├── MainApp | MIT License with exceptions (see subdirs) | https://paranoiaworks.mobi
+│   │
+│   ├── jni-pwncenc\ | Public Domain + BSD | http://www.cryptopp.com + Meta Platforms (Zstandard) + Christopher A. Taylor (Wirehair)
+│   │
+│   ├── src\main\java\ext\com\andraskindler\quickscroll\ | Apache License Version 2.0 | https://github.com/andraskindler/quickscroll
+│   │
+│   ├── src\main\java\ext\com\mixiaoxiao\fastscroll\ | Apache License Version 2.0 | https://github.com/Mixiaoxiao/FastScroll-Everywhere
+│   │
+│   ├── src\main\java\ext\com\mortennobel\imagescaling\ | BSD 3-Clause License | https://github.com/mortennobel/java-image-scaling
+│   │
+│   ├── src\main\assets\pwgen\en_words_7776.txt | CC-BY-3.0 (adapted) | https://www.eff.org/dice
+│   │
+│   ├── src\main\assets\pwgen\de_words_7776.txt | CC0-1.0 / Unlicense (public domain) | https://github.com/dys2p/wordlists-de
+│   │
+│   ├── src\main\assets\pwgen\fr_words_7776.txt | CC0-1.0 (public domain) | https://github.com/ulif/diceware
+│   │
+│   ├── src\main\assets\pwgen\ar_words_*.txt, cn_words_7776.txt | Paranoia Works (in-house data) | https://paranoiaworks.mobi
+│   │
+│   └── src\main\res\**.png | Public Domain, MIT, GNU GPL v3, GNU LGPL and free WTFPL type licences | see Graphical_Elements_License.txt
+│
+├── CompressLibs
+│   │
+│   ├── src\main\java\SevenZip\ | Public Domain | https://www.7-zip.org/sdk.html
+│   │
+│   ├── src\main\java\org\apache\ | Apache License Version 2.0
+│   │
+│   ├── src\main\java\org\tukaani\ | Public Domain | http://tukaani.org/xz/
+│   │
+│   ├── src\main\java\io\airlift\compress\zstd\ | Apache License Version 2.0 | https://github.com/airlift/aircompressor
+│   │
+│   └── src\main\java\io\github\flanglet\kanzi\ | Apache License Version 2.0 | https://github.com/flanglet/kanzi
+│
+├── RecoveryLibs
+│   │
+│   └── src\main\java\com\paranoiaworks\sse\recovery\wirehair\ | BSD 3-Clause License | https://github.com/catid/wirehair
+│
+└── CryptoLibs
+    │
+    ├── jni-Argon2\ | Mozilla Public License Version 2.0 | https://github.com/marcoh00/argon2jni
+    │
+    ├── src\main\java\de\wuthoehle\argon2jni\ | Mozilla Public License Version 2.0 | https://github.com/marcoh00/argon2jni
+    │
+    ├── jni-Blake3\ | Apache License 2.0 | https://github.com/sken77/BLAKE3jni
+    │ 
+    ├── jni-Blake3mt\ | CC0-1.0 or Apache-2.0 | https://github.com/BLAKE3-team/BLAKE3
+    │
+    ├── src\main\java\io\lktk\ | Apache License 2.0 | https://github.com/sken77/BLAKE3jni
+    │
+    ├── jni-scrypt\ | Apache License Version 2.0 | https://github.com/wg/scrypt
+    │
+    ├── src\main\java\com\lambdaworks\ | Apache License Version 2.0 | https://github.com/wg/scrypt
+    │
+    ├── src\main\java\at\gadermaier\argon2\ | MIT License | https://github.com/andreas1327250/argon2-java
+    │
+    ├── src\main\java\sse\org\bouncycastle\ | MIT License | http://www.bouncycastle.org
+    │
+    └── src\main\java\com\paranoiaworks\steganography\ | BSD-2 + MIT License | https://paranoiaworks.mobi
+
+
+Full verbatim BSD license texts (Zstandard/libzstd, Java Image Scaling, the JPEG Encoder
+in com.paranoiaworks.steganography.jpeg, the CRYPTOGAMS portion of Crypto++, and Wirehair)
+are reproduced in THIRD-PARTY-NOTICES.txt, distributed with this file.
+
+That same file also carries the attribution notices required for the bundled passphrase
+word lists, including the statement of changes for the adapted English list
+(assets/pwgen/en_words_7776.txt).

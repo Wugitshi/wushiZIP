@@ -1,0 +1,1 @@
+<Project><PropertyGroup><BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\缓存\构建\测试\UiCompression16\bin\</BaseOutputPath><BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\缓存\构建\测试\UiCompression16\obj\</BaseIntermediateOutputPath></PropertyGroup></Project>
