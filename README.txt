@@ -26,4 +26,6 @@ https://github.com/cenglin123/SteganographierGUI
 
 https://github.com/rippod/apate
 
+https://github.com/M2Team/NanaZip
+
 及ENC解密工具等
