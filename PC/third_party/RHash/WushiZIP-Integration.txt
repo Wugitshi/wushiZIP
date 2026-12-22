@@ -1,0 +1,8 @@
+Upstream: https://github.com/rhash/RHash
+Upstream revision: 3f34a07e513b6ef252210bcd5b8b2d0b1221cdcb (RHash 1.4.7)
+License: BSD Zero Clause License in COPYING.
+
+This integration extends LibRHash's exposed algorithm table with Tiger2 and
+EDON-R-224/384. The application calls the library incrementally so hashing
+supports cancellation and progress. The Windows x64 DLL is built by
+../../构建RHash.ps1 and packaged at PC/tools/checksum/librhash.dll.

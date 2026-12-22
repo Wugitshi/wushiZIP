@@ -27,6 +27,7 @@ public partial class CompressionWindow : Window
         Format.ItemsSource = CompressionEngine.Formats;
         Format.SelectedIndex = 0;
         AddInputPaths(input ?? []);
+        FormatHelp.Text = NanaZipIntegration.BackendDescription;
     }
 
     private void AddFiles(object sender, RoutedEventArgs e)
@@ -65,7 +66,7 @@ public partial class CompressionWindow : Window
     }
     private void InputKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Delete && cancellation == null) { RemoveInput(sender, new()); e.Handled = true; }
+        if ((e.Key is Key.Delete or Key.Back) && cancellation == null) { RemoveInput(sender, new()); e.Handled = true; }
     }
 
     private void SetRowVisible(int row, bool visible)
@@ -199,6 +200,7 @@ public partial class CompressionWindow : Window
             var result = await Task.Run(() => engine.CreateAsync(options));
             success = result.Success;
             Log.AppendText(result.Message + "\n");
+            if (!result.Success && !result.Cancelled) ShellMenuDiagnostics.Error("compress", result.Message);
             if (result.Success && SavePassword.IsChecked == true && options.Password.Length > 0)
             {
                 try
@@ -214,6 +216,7 @@ public partial class CompressionWindow : Window
         }
         catch (Exception error)
         {
+            ShellMenuDiagnostics.Error("compress", error);
             Log.AppendText(error.Message + "\n");
             ProgressText.Text = "压缩未完成";
             MessageBox.Show(this, error.Message, "压缩设置");

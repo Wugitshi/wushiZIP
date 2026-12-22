@@ -105,6 +105,13 @@ public sealed class Engine
     public static string FirstVolume(string input)
     {
         string file = Path.GetFullPath(input), name = Path.GetFileName(file), dir = Path.GetDirectoryName(file)!;
+        if(name.EndsWith(".enc",StringComparison.OrdinalIgnoreCase))
+        {
+            string inner=Path.GetFileNameWithoutExtension(name);var numbered=Regex.Match(inner,@"^(.*)\.(\d{3,})$",RegexOptions.IgnoreCase);
+            if(numbered.Success&&!Regex.IsMatch(numbered.Groups[2].Value,@"^0*1$")){string first=Path.Combine(dir,numbered.Groups[1].Value+"."+"1".PadLeft(numbered.Groups[2].Value.Length,'0')+".enc");if(File.Exists(first))return FirstVolume(first);}
+            var splitRar=Regex.Match(inner,@"^(.*\.part)(\d+)(\.rar)$",RegexOptions.IgnoreCase);
+            if(splitRar.Success&&!Regex.IsMatch(splitRar.Groups[2].Value,@"^0*1$")){string first=Path.Combine(dir,splitRar.Groups[1].Value+"1".PadLeft(splitRar.Groups[2].Value.Length,'0')+splitRar.Groups[3].Value+".enc");if(File.Exists(first))return FirstVolume(first);}
+        }
         if(name.EndsWith(".mp4",StringComparison.OrdinalIgnoreCase))
         {
             string originalName=Path.GetFileNameWithoutExtension(name);
@@ -139,7 +146,7 @@ public sealed class Engine
             if (!File.Exists(input)) throw new IOException("输入文件不存在。");
             consumedInputs.Add(input);
             if (!File.Exists(Path.Combine(tools, "7zip", "7z.exe"))) throw new IOException("7-Zip ZS 组件缺失，请保留软件目录中的 tools 文件夹。");
-            string parent = string.IsNullOrWhiteSpace(options.Settings.OutputDirectory) ? Path.GetDirectoryName(input)! : Path.GetFullPath(options.Settings.OutputDirectory);
+            string parent = options.OutputBesideSource||string.IsNullOrWhiteSpace(options.Settings.OutputDirectory) ? Path.GetDirectoryName(input)! : Path.GetFullPath(options.Settings.OutputDirectory);
             Directory.CreateDirectory(parent);
             workspace = Path.Combine(parent, ".wushizip-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(workspace);
@@ -169,7 +176,7 @@ public sealed class Engine
                 }
                 if(deletedInputs.Count>0)Log($"已删除 {deletedInputs.Count} 个原文件 / 分卷。");
             }
-            else if(warnings.Count==0&&options.Settings.RenameAfterExtraction){try{RenamedInput=ArchiveRename.Apply(input,options.Settings.RenameTemplate,string.Join("、",topPasswords),DateTime.Now,watch.Elapsed,options.Settings.RenameTimeFormat);Log("原压缩包已按模板改名；分卷保持同组。");}catch(Exception){Log("解压已完成，但原压缩包无法改名；请检查权限或模板。");}}
+            else if(warnings.Count==0&&options.Settings.RenameAfterExtraction){try{var renamePasswords=topPasswords.Count>0?topPasswords:verifiedPasswords.Select(item=>item.Password).Where(value=>value.Length>0).Distinct(StringComparer.Ordinal).ToList();RenamedInput=ArchiveRename.Apply(input,options.Settings.RenameTemplate,string.Join("、",renamePasswords),DateTime.Now,watch.Elapsed,options.Settings.RenameTimeFormat);Log("原压缩包已按模板改名；分卷保持同组。");}catch(Exception){Log("解压已完成，但原压缩包无法改名；请检查权限或模板。");}}
             return new(input, true, destination, warnings.Count==0?"处理完成":$"部分完成：{warnings.Count} 个文件未展开，原文件已保留", stages, Warnings:warnings.ToArray());
         }
         catch (OperationCanceledException) { verifiedPasswords.Clear();Log("已取消：" + Path.GetFileName(input)); return new(input, false, null, "已取消", stages, true); }
@@ -234,9 +241,9 @@ public sealed class Engine
         }
         var available=Directory.EnumerateFiles(Path.GetDirectoryName(first)!).Concat(companions).Where(File.Exists).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var raw=available.Select(path=>(Path:path,Index:Index(Path.GetFileName(path)))).Where(entry=>entry.Index.HasValue).GroupBy(entry=>entry.Index!.Value).ToDictionary(group=>group.Key,group=>group.Select(entry=>entry.Path).ToArray());
-        // Only explicitly selected, consecutively needed companions are decrypted.
+        // Only exact-stem, consecutively needed encrypted companions are decrypted.
         // Unrelated or distant lookalikes such as .999.enc are left untouched.
-        var wrapped=options.CompanionInputs.Where(File.Exists).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase)
+        var wrapped=companions.Where(File.Exists).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(path=>Path.GetExtension(path).Equals(".enc",StringComparison.OrdinalIgnoreCase))
             .Select(path=>(Path:path,Index:Index(Path.GetFileNameWithoutExtension(path)))).Where(entry=>entry.Index.HasValue)
             .GroupBy(entry=>entry.Index!.Value).ToDictionary(group=>group.Key,group=>group.Select(entry=>entry.Path).ToArray());
@@ -401,7 +408,7 @@ public sealed class Engine
                     if(attempt==ZipAttempt.Success)return true;
                     if(attempt==ZipAttempt.Failed){if(!filtered.TryGetValue(password,out var encodings))filtered[password]=encodings=[];encodings.Add(encoding);}
                     return false;
-                },cancel,(done,total)=>Log($"密码预检：{done}/{total}；未通过的密码跳过解压。",(int)(done*100L/Math.Max(1,total)))))return;
+                },cancel,(done,total)=>Log($"密码预检：{done}/{total}；未通过的密码跳过解压。",(int)(done*100L/Math.Max(1,total))),options.Settings.EffectivePasswordMatchThreads))return;
                 if(filtered.Count==0)throw new IOException("密码不正确或密码编码不匹配，请检查密码本或编码。");
                 passwords=filtered.Keys.ToArray();
             }
@@ -464,9 +471,9 @@ public sealed class Engine
         var list=new List<string>{"l","-slt","-ba","-sccUTF-8","-p"};if(type!=null)list.Add("-t"+type);list.Add("--");list.Add(file);var plain=await Run(Path.Combine(tools,"7zip","7z.exe"),list);
         if(plain.Code<=1&&!plain.Output.Split('\n').Any(line=>line.TrimEnd('\r')=="Encrypted = +")&&!plain.Output.Contains("ERROR:",StringComparison.OrdinalIgnoreCase))return "";
         string? winner=null;int completed=0;using var search=CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        try{await Parallel.ForEachAsync(passwords.Where(password=>password.Length>0),new ParallelOptions{MaxDegreeOfParallelism=Math.Clamp(Environment.ProcessorCount/2,1,4),CancellationToken=search.Token},async(password,token)=>{
+        try{await Parallel.ForEachAsync(passwords.Where(password=>password.Length>0),new ParallelOptions{MaxDegreeOfParallelism=options.Settings.EffectivePasswordMatchThreads,CancellationToken=search.Token},async(password,token)=>{
             var arguments=new List<string>{"t","-y","-sccUTF-8","-bb0","-p"+password};if(type!=null)arguments.Add("-t"+type);arguments.Add("--");arguments.Add(file);var tested=await ProcessRunner.RunAsync(Path.Combine(tools,"7zip","7z.exe"),arguments,workspace,token);
-            if(tested.Code==0&&Interlocked.CompareExchange(ref winner,password,null)==null)search.Cancel();int count=Interlocked.Increment(ref completed);if(count%16==0)Log($"密码预检：{count}/{passwords.Count}；最多同时校验 4 个。",(int)(count*100L/passwords.Count));
+            if(tested.Code==0&&Interlocked.CompareExchange(ref winner,password,null)==null)search.Cancel();int count=Interlocked.Increment(ref completed);if(count%16==0)Log($"密码预检：{count}/{passwords.Count}；最多同时校验 {options.Settings.EffectivePasswordMatchThreads} 个。",(int)(count*100L/passwords.Count));
         });}catch(OperationCanceledException)when(!cancel.IsCancellationRequested&&winner!=null){}cancel.ThrowIfCancellationRequested();return winner;
     }
     private sealed record ExtraMatch(string Password,string Folder);
@@ -474,11 +481,11 @@ public sealed class Engine
     {
         if(Extension(file)=="pea"){
             var candidates=passwords.Where(password=>password.Length>0).ToArray();string java=Path.Combine(tools,"enc","paranoia","runtime","bin","java.exe"),classpath=Path.Combine(tools,"enc","ZipEncoder.jar")+Path.PathSeparator+Path.Combine(tools,"enc","enc-core.jar");
-            var probe=await ProcessRunner.RunAsync(java,new[]{"-XX:-UsePerfData","-Xmx1g","-cp",classpath,"com.wushizip.core.PeaPasswordProbe",file},workspace,cancel,string.Join('\n',candidates.Select(password=>Convert.ToBase64String(Encoding.UTF8.GetBytes(password)))),value=>Log("PEA 密码预检（跳过交互窗口）",value));
+            var probe=await ProcessRunner.RunAsync(java,new[]{"-XX:-UsePerfData","-Xmx1g","-cp",classpath,"com.wushizip.core.PeaPasswordProbe",file,options.Settings.EffectivePasswordMatchThreads.ToString(System.Globalization.CultureInfo.InvariantCulture)},workspace,cancel,string.Join('\n',candidates.Select(password=>Convert.ToBase64String(Encoding.UTF8.GetBytes(password)))),value=>Log("PEA 密码预检（跳过交互窗口）",value));
             if(probe.Code==0&&!probe.Output.Contains("UNSUPPORTED",StringComparison.Ordinal)){var indexes=probe.Output.Split('\n').Where(line=>line.StartsWith("MATCH:",StringComparison.Ordinal)).Select(line=>int.Parse(line[6..].Trim())).Where(index=>index>=0&&index<candidates.Length).ToArray();if(indexes.Length==0)return null;passwords=indexes.Select(index=>candidates[index]).ToArray();}
         }
         ExtraMatch? winner=null;int completed=0;var folders=new System.Collections.Concurrent.ConcurrentBag<string>();using var search=CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        try{try{await Parallel.ForEachAsync(passwords.Where(password=>password.Length>0),new ParallelOptions{MaxDegreeOfParallelism=Math.Clamp(Environment.ProcessorCount/2,1,4),CancellationToken=search.Token},async(password,token)=>{string attempt=TempDirectory("extra-probe");folders.Add(attempt);try{if(await PeaZipBackends.ExtractAsync(tools,file,attempt,password,token)){ValidateOutput(attempt);if(Interlocked.CompareExchange(ref winner,new(password,attempt),null)==null)search.Cancel();}}catch(IOException){}int count=Interlocked.Increment(ref completed);if(count%16==0)Log($"密码预检：{count}/{passwords.Count}；最多同时校验 4 个。");});}catch(OperationCanceledException)when(!cancel.IsCancellationRequested&&winner!=null){}cancel.ThrowIfCancellationRequested();return winner;}
+        try{try{await Parallel.ForEachAsync(passwords.Where(password=>password.Length>0),new ParallelOptions{MaxDegreeOfParallelism=options.Settings.EffectivePasswordMatchThreads,CancellationToken=search.Token},async(password,token)=>{string attempt=TempDirectory("extra-probe");folders.Add(attempt);try{if(await PeaZipBackends.ExtractAsync(tools,file,attempt,password,token)){ValidateOutput(attempt);if(Interlocked.CompareExchange(ref winner,new(password,attempt),null)==null)search.Cancel();}}catch(IOException){}int count=Interlocked.Increment(ref completed);if(count%16==0)Log($"密码预检：{count}/{passwords.Count}；最多同时校验 {options.Settings.EffectivePasswordMatchThreads} 个。");});}catch(OperationCanceledException)when(!cancel.IsCancellationRequested&&winner!=null){}cancel.ThrowIfCancellationRequested();return winner;}
         finally{foreach(string folder in folders)if(folder!=winner?.Folder&&Directory.Exists(folder))Directory.Delete(folder,true);}
     }
     private enum ZipAttempt { Failed, Success, WrongPassword }

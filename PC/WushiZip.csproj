@@ -7,10 +7,15 @@
     <Nullable>enable</Nullable>
     <AssemblyName>wushiZIP</AssemblyName>
     <RootNamespace>WushiZip</RootNamespace>
-    <Version>1.6.0</Version>
+    <Version>1.7.0</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="SharpCompress" Version="0.39.0"/></ItemGroup>
   <ItemGroup><Resource Include="app.ico"/></ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\PC\tools\7zip\7z.exe" Link="tools\7zip\7z.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\PC\tools\7zip\7z.dll" Link="tools\7zip\7z.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\PC\tools\checksum\librhash.dll" Link="tools\checksum\librhash.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

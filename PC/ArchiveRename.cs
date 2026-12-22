@@ -4,12 +4,12 @@ namespace WushiZip;
 
 public static class ArchiveRename
 {
-    public static readonly string[] Templates={"{}（）","{}【】","{}（）【】","【】{}（）","{name}-{duration}s"};
+    public static readonly string[] Templates={"{}（）","{}【】","{}（）【】","【】{}（）","{name}-{password}","{name}_{password}","{name}【{time}】","【{time}】{name}","{name}_{duration}s"};
     public static string Render(string template,string name,string password,DateTime finished,TimeSpan duration,string timeFormat)
     {
         if(string.IsNullOrWhiteSpace(template))throw new IOException("改名模板不能为空。");
-        string value=Regex.Replace(template,@"\{\}|（）|\(\)|【】|\{name\}|\{password\}|\{time\}|\{duration\}",match=>match.Value switch{
-            "{}" or "{name}"=>name,"（）"=>"（"+password+"）","()"=>"("+password+")","【】"=>"【"+finished.ToString(timeFormat)+"】","{password}"=>password,"{time}"=>finished.ToString(timeFormat),_=>duration.TotalSeconds.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)});
+        string value=Regex.Replace(template,@"\{\}|（）|\(\)|【】|\{name\}|\{password\}|\{time\}|\{date\}|\{duration\}",match=>match.Value switch{
+            "{}" or "{name}"=>name,"（）"=>"（"+password+"）","()"=>"("+password+")","【】"=>"【"+finished.ToString(timeFormat)+"】","{password}"=>password,"{time}" or "{date}"=>finished.ToString(timeFormat),_=>duration.TotalSeconds.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)});
         foreach(char character in Path.GetInvalidFileNameChars())value=value.Replace(character,'_');value=value.Trim().TrimEnd('.');
         if(value.Length==0)throw new IOException("模板生成的文件名为空。");if(value.Length>180)value=value[..180];
         if(Regex.IsMatch(value,@"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)",RegexOptions.IgnoreCase))value="_"+value;

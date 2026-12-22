@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v11.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v11.0": {
+      "wushiZIP-Setup/1.7.0": {
+        "runtime": {
+          "wushiZIP-Setup.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "wushiZIP-Setup/1.7.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

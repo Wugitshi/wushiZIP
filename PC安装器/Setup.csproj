@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>wushiZIP-Setup</AssemblyName>
+    <RootNamespace>WushiZip.Setup</RootNamespace>
+    <Version>1.7.0</Version>
+    <UseAppHost>true</UseAppHost>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>None</DebugType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(InstallerPayload)" LogicalName="wushiZIP.SetupPayload.zip" />
+    <Compile Remove="LegacyUninstaller.cs" />
+  </ItemGroup>
+  <Target Name="ValidateInstallerPayload" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(InstallerPayload)' == ''" Text="Pass -p:InstallerPayload=... to build the setup program." />
+    <Error Condition="!Exists('$(InstallerPayload)')" Text="Installer payload was not found: $(InstallerPayload)" />
+  </Target>
+</Project>

@@ -31,6 +31,7 @@ public partial class PasswordSettingsWindow : Window
         GlobalEncoding.ItemsSource=EncodingCatalog.All;GlobalEncoding.SelectedValue=settings.PasswordCodePage;
         if(GlobalEncoding.SelectedItem==null)GlobalEncoding.SelectedValue=65001;
         TryEncodingsBox.IsChecked=settings.TryCommonPasswordEncodings;SettingsTabs.SelectedIndex=tab;
+        PasswordWorkersBox.Text=Math.Clamp(settings.PasswordMatchThreads,0,32).ToString(System.Globalization.CultureInfo.InvariantCulture);
         try{ProtectBookBox.IsChecked=File.Exists(PasswordBookStore.FilePath)?PasswordBookStore.IsProtected:settings.ProtectPasswordBook;}
         catch{ProtectBookBox.IsChecked=settings.ProtectPasswordBook;}
         EntryPassword.Password=initialPassword;
@@ -75,11 +76,13 @@ public partial class PasswordSettingsWindow : Window
     }
     private void Store()
     {
+        if(!int.TryParse(PasswordWorkersBox.Text,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int workers)||workers<0||workers>32)throw new IOException("密码匹配线程请输入 0（自动）或 1–32。");
         BookGrid.CommitEdit(DataGridEditingUnit.Cell,true);BookGrid.CommitEdit(DataGridEditingUnit.Row,true);
         settings.ProtectPasswordBook=ProtectBookBox.IsChecked==true;
         if(loadError==null && (entries.Count>0||File.Exists(PasswordBookStore.FilePath)))PasswordBookStore.Save(entries,settings.ProtectPasswordBook);
         settings.PasswordCodePage=GlobalEncoding.SelectedValue is int cp?cp:65001;
         settings.TryCommonPasswordEncodings=TryEncodingsBox.IsChecked==true;
+        settings.PasswordMatchThreads=workers;
         settings.Save();
     }
     private void SaveSettings(object sender,RoutedEventArgs e)

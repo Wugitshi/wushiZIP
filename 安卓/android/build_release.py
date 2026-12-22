@@ -44,7 +44,7 @@ def run(args):
 assets = project / 'assets'
 assets.mkdir(exist_ok=True)
 (assets / 'help.txt').write_text('wushiZIP Android ' + version + '\n'
-    '支持7-Zip ZS解压、MP4/MKV隐藏内容、Apate、Paranoia/SSE ENC和常用密码本。\n'
+    '支持7-Zip ZS解压、MP4/MKV隐藏内容、Apate、Paranoia/SSE ENC、快速校验码和常用密码本。\n'
     '压缩/加密：7Z、ZIP/ZIPX、TAR、WIM、GZip、BZip2、XZ、Zstd、Brotli、LZ4、LZ5、Lizard、ENC、ZPAQ、LPAQ1/5/8、PAQ8F/L/O/JD。\n'
     '媒体格式分别选择 Steganographier MP4、MKV 附件、MP4 ZArchiver 和 Apate MP4。\n'
     '7Z 提供13种编码和6种加密；ZIP的8种编码均支持多语言密码，保留所选编码。\n'
@@ -61,10 +61,14 @@ assets.mkdir(exist_ok=True)
     '从文件管理器打开或分享至wushiZIP；分卷请同时选择全部卷。\n'
     '支持为单个文件设置归档与ENC密码，留空沿用全局和密码本，可选择成功后保存。\n'
     '压缩密码可选择成功后保存；密码本匹配分批预检并在完整校验后停止。\n'
+    '可对已选文件一次计算CRC-32/64、MD5、SHA、SHA3、BLAKE2b和BLAKE3，不生成校验文件。\n'
+    'ENC压缩可选10种算法和SSE v3/v4，解压支持v2/v3/v4。\n'
     '慎用：删除来源和清理中间压缩包默认关闭，仅完整成功时执行。\n'
     'ENC或外层解压还原出的分卷可与同时选择的后续分卷自动配对。\n'
     '解压全部成功后自动保存实际验证的非空密码，按密码文本去重。\n'
-    '结果默认保留在应用内，也可选择输出目录或分享导出。\n'
+    '解压结果保存到已授权的来源目录或所选系统目录；无目录权限时先引导授权。\n'
+    '完整解压并导出后从待处理列表移除任务，自动清理应用内副本；失败、取消、部分完成时保留任务。\n'
+    '旧版或导出失败的应用内结果可从“查看结果”补导出；外部结果可直接查看和分享。\n'
     '源码、GPL及第三方许可随配套源码提供。\n', encoding='utf-8')
 compiled = build / 'resources.zip'
 run([tools / 'aapt2.exe', 'compile', '--dir', 'project/res', '-o', 'resources.zip'])

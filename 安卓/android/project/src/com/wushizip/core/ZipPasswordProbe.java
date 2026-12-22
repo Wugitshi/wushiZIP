@@ -10,6 +10,15 @@ import javax.crypto.spec.SecretKeySpec;
 
 public final class ZipPasswordProbe {
     public static final class Candidate{public final String password;public final Charset encoding;Candidate(String p,Charset e){password=p;encoding=e;}}
+    private static final class ByteArrayKey {
+        private final byte[] bytes;
+        private final int hash;
+        // The hash selects a bucket; equals still compares the complete byte sequence.
+        ByteArrayKey(byte[] value){bytes=value;hash=Arrays.hashCode(value);}
+        @Override public int hashCode(){return hash;}
+        @Override public boolean equals(Object other){return other instanceof ByteArrayKey&&Arrays.equals(bytes,((ByteArrayKey)other).bytes);}
+        void clear(){Arrays.fill(bytes,(byte)0);}
+    }
     private byte[] salt=new byte[0],verifier=new byte[0],header=new byte[0];private int keySize,checkByte;
     public boolean encrypted(){return keySize!=0||header.length!=0;}
     private static long le(byte[] b,int at,int count)throws IOException{if(at>b.length-count)throw new IOException("ZIP 记录不完整");long value=0;for(int i=0;i<count;i++)value|=(long)(b[at+i]&255)<<(8*i);if(value<0)throw new IOException("ZIP64 超限");return value;}
@@ -36,17 +45,17 @@ public final class ZipPasswordProbe {
     public static boolean find(ZipPasswordProbe probe,List<String> passwords,Function<String,List<Charset>> encodings,BooleanSupplier stop,Consumer<String> logger,VerifiedCandidate verified)throws Exception{
         if(!probe.encrypted())return verified.extract(new Candidate("",StandardCharsets.UTF_8));
         int workers=Math.max(1,Math.min(4,Runtime.getRuntime().availableProcessors()));
-        ExecutorService pool=Executors.newFixedThreadPool(workers);Set<String> seen=new HashSet<>();int checked=0;
+        ExecutorService pool=Executors.newFixedThreadPool(workers);Set<ByteArrayKey> seen=new HashSet<>();int checked=0;
         List<Candidate> batch=new ArrayList<>();List<byte[]> secrets=new ArrayList<>();
         try{
             for(String password:passwords)for(Charset encoding:encodings.apply(password)){
                 check(stop);byte[] value;try{value=ZipDecoder.passwordBytes(password,encoding);}catch(IOException ignored){continue;}
-                if(!seen.add(Base64.getEncoder().encodeToString(value))){Arrays.fill(value,(byte)0);continue;}
+                ByteArrayKey key=new ByteArrayKey(value.clone());if(!seen.add(key)){key.clear();Arrays.fill(value,(byte)0);continue;}
                 batch.add(new Candidate(password,encoding));secrets.add(value);
                 if(batch.size()>=workers*2){if(checkBatch(probe,batch,secrets,pool,stop,verified))return true;checked+=batch.size();if(logger!=null)logger.accept("密码预检："+checked+" 个候选");batch.clear();secrets.clear();}
             }
             return !batch.isEmpty()&&checkBatch(probe,batch,secrets,pool,stop,verified);
-        }finally{pool.shutdownNow();pool.awaitTermination(5,TimeUnit.SECONDS);for(byte[] secret:secrets)Arrays.fill(secret,(byte)0);}
+        }finally{pool.shutdownNow();try{pool.awaitTermination(5,TimeUnit.SECONDS);}finally{for(byte[] secret:secrets)Arrays.fill(secret,(byte)0);for(ByteArrayKey key:seen)key.clear();}}
     }
     private static boolean checkBatch(ZipPasswordProbe probe,List<Candidate> batch,List<byte[]> secrets,ExecutorService pool,BooleanSupplier stop,VerifiedCandidate verified)throws Exception{
         List<Future<Boolean>> tasks=new ArrayList<>();for(byte[] value:secrets)tasks.add(pool.submit(()->probe.matches(value,stop)));

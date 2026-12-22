@@ -7,6 +7,22 @@ namespace WushiZip;
 /// <summary>Read one encrypted entry once; reject passwords before any extraction or full MAC pass.</summary>
 public sealed class ZipPasswordProbe
 {
+    private sealed class PasswordBytesComparer : IEqualityComparer<byte[]>
+    {
+        public static readonly PasswordBytesComparer Instance = new();
+        // Hashes choose a bucket only; equality always compares every password byte.
+        public bool Equals(byte[]? left, byte[]? right) => ReferenceEquals(left, right) || left is not null && right is not null && left.AsSpan().SequenceEqual(right);
+        public int GetHashCode(byte[] bytes)
+        {
+            unchecked
+            {
+                uint hash = 2166136261;
+                foreach (byte value in bytes) hash = (hash ^ value) * 16777619;
+                return (int)hash;
+            }
+        }
+    }
+
     private readonly byte[] salt,verifier,header;private readonly int keySize,checkByte;
     private ZipPasswordProbe(byte[] salt,byte[] verifier,int keySize,byte[] header,int checkByte){this.salt=salt;this.verifier=verifier;this.keySize=keySize;this.header=header;this.checkByte=checkByte;}
     public bool Encrypted=>keySize!=0||header.Length>0;
@@ -33,23 +49,23 @@ public sealed class ZipPasswordProbe
     }
     public static async Task<IReadOnlyList<(string Password,Encoding Encoding)>> FilterAsync(ZipPasswordProbe probe,IReadOnlyList<string> passwords,Func<string,IReadOnlyList<Encoding>> encodings,CancellationToken stop,Action<int,int>? progress=null)
     {
-        if(!probe.Encrypted)return new[]{("",EncodingCatalog.Get(65001))};var jobs=new List<(string Password,Encoding Encoding,byte[] Bytes)>();var seen=new HashSet<string>(StringComparer.Ordinal);
-        foreach(string password in passwords)foreach(var encoding in encodings(password))try{byte[] bytes=encoding.GetBytes(password);if(seen.Add(Convert.ToBase64String(bytes)))jobs.Add((password,encoding,bytes));else CryptographicOperations.ZeroMemory(bytes);}catch(EncoderFallbackException){}
+        if(!probe.Encrypted)return new[]{("",EncodingCatalog.Get(65001))};var jobs=new List<(string Password,Encoding Encoding,byte[] Bytes)>();var seen=new HashSet<byte[]>(PasswordBytesComparer.Instance);
+        foreach(string password in passwords)foreach(var encoding in encodings(password))try{byte[] bytes=encoding.GetBytes(password);byte[] key=(byte[])bytes.Clone();if(seen.Add(key))jobs.Add((password,encoding,bytes));else{CryptographicOperations.ZeroMemory(key);CryptographicOperations.ZeroMemory(bytes);}}catch(EncoderFallbackException){}
         var matches=new bool[jobs.Count];int completed=0;try{await Parallel.ForEachAsync(Enumerable.Range(0,jobs.Count),new ParallelOptions{CancellationToken=stop,MaxDegreeOfParallelism=Math.Clamp(Environment.ProcessorCount,1,8)},(index,_)=>{matches[index]=probe.Matches(jobs[index].Bytes,stop);int count=Interlocked.Increment(ref completed);if(count%64==0||count==jobs.Count)progress?.Invoke(count,jobs.Count);return ValueTask.CompletedTask;});return jobs.Where((job,index)=>matches[index]).Select(job=>(job.Password,job.Encoding)).ToArray();}
-        finally{foreach(var job in jobs)CryptographicOperations.ZeroMemory(job.Bytes);}
+        finally{foreach(var job in jobs)CryptographicOperations.ZeroMemory(job.Bytes);foreach(var key in seen)CryptographicOperations.ZeroMemory(key);}
     }
 
     /// <summary>Verify small batches and stop immediately after a real extraction succeeds.
     /// The two-byte ZIP verifier is only a filter; collisions must still pass full authentication.</summary>
     public static async Task<bool> FindAsync(ZipPasswordProbe probe, IReadOnlyList<string> passwords,
         Func<string,IReadOnlyList<Encoding>> encodings, Func<string,Encoding,Task<bool>> verify,
-        CancellationToken stop, Action<int,int>? progress=null)
+        CancellationToken stop, Action<int,int>? progress=null,int maxDegreeOfParallelism=0)
     {
         stop.ThrowIfCancellationRequested();
         if(!probe.Encrypted)return await verify("",EncodingCatalog.Get(65001));
-        int workers=Math.Clamp(Environment.ProcessorCount,1,8),batchSize=workers*4,completed=0;
+        int workers=maxDegreeOfParallelism<=0?Math.Clamp(Environment.ProcessorCount/2,1,8):Math.Clamp(maxDegreeOfParallelism,1,32),batchSize=workers*4,completed=0;
         var batch=new List<(string Password,Encoding Encoding,byte[] Bytes)>(batchSize);
-        var seen=new HashSet<string>(StringComparer.Ordinal);
+        var seen=new HashSet<byte[]>(PasswordBytesComparer.Instance);
         async Task<bool> CheckBatch()
         {
             var matches=new bool[batch.Count];
@@ -81,8 +97,9 @@ public sealed class ZipPasswordProbe
                     try
                     {
                         byte[] bytes=encoding.GetBytes(password);
-                        if(seen.Add(Convert.ToBase64String(bytes)))batch.Add((password,encoding,bytes));
-                        else CryptographicOperations.ZeroMemory(bytes);
+                        byte[] key=(byte[])bytes.Clone();
+                        if(seen.Add(key))batch.Add((password,encoding,bytes));
+                        else{CryptographicOperations.ZeroMemory(key);CryptographicOperations.ZeroMemory(bytes);}
                     }
                     catch(EncoderFallbackException){}
                 }
@@ -94,6 +111,7 @@ public sealed class ZipPasswordProbe
         finally
         {
             foreach(var job in batch)CryptographicOperations.ZeroMemory(job.Bytes);
+            foreach(var key in seen)CryptographicOperations.ZeroMemory(key);
         }
     }
 }

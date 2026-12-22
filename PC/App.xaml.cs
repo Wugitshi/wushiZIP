@@ -13,6 +13,8 @@ public partial class App : Application
         Console.InputEncoding = new UTF8Encoding(false);
         int dataIndex=Array.IndexOf(e.Args,"--data-dir");
         if(dataIndex>=0&&dataIndex+1<e.Args.Length)Environment.SetEnvironmentVariable("WUSHIZIP_DATA_DIR",Path.GetFullPath(e.Args[dataIndex+1]));
+        ShellMenuDiagnostics.Begin(e.Args);
+        ShellMenuDiagnostics.Attach(this);
         _=EncodingCatalog.All;
         string[] bookActions=["--password-book-add-stdin","--password-book-import","--password-book-export","--password-book-restore","--password-book-info"];
         if(e.Args.Any(bookActions.Contains))
@@ -65,19 +67,87 @@ public partial class App : Application
             {
                 bool install=e.Args.Contains("--install-context-menu");
                 if(install)ShellIntegration.Install();else ShellIntegration.Remove();
-                if(reportPath!=null)Engine.WriteReport(reportPath,new { Success=true,Installed=install,Menu=ShellIntegration.MenuLabel,PasswordBookMenu=ShellIntegration.PasswordBookMenuLabel,CompressMenu=ShellIntegration.CompressMenuLabel,Executable=ShellIntegration.Executable,Command=ShellIntegration.Command,PasswordBookCommand=ShellIntegration.PasswordBookCommand,CompressCommand=ShellIntegration.CompressCommand,CompressRegistry=ShellIntegration.CompressRegistryPath,CompressFolderRegistry=ShellIntegration.CompressFolderRegistryPath,Registry=ShellIntegration.RegistryPath });
+                if(reportPath!=null)Engine.WriteReport(reportPath,new { Success=true,Installed=install,Menu=ShellIntegration.MenuLabel,PasswordBookMenu=ShellIntegration.PasswordBookMenuLabel,CompressMenu=ShellIntegration.CompressMenuLabel,ChecksumMenu=ShellIntegration.ChecksumMenuLabel,NanaZipOpenMenu=ShellIntegration.NanaZipOpenMenuLabel,NanaZipTestMenu=ShellIntegration.NanaZipTestMenuLabel,NanaZipBackend=NanaZipIntegration.BackendDescription,Executable=ShellIntegration.Executable,Command=ShellIntegration.Command,PasswordBookCommand=ShellIntegration.PasswordBookCommand,CompressCommand=ShellIntegration.CompressCommand,CompressRegistry=ShellIntegration.CompressRegistryPath,CompressFolderRegistry=ShellIntegration.CompressFolderRegistryPath,Registry=ShellIntegration.RegistryPath });
                 Shutdown(0);
             }
             catch(Exception error)
             {
+                ShellMenuDiagnostics.Error("context-menu-registration", error);
                 if(reportPath!=null)Engine.WriteReport(reportPath,new { Success=false,Error=error.Message });
                 Shutdown(2);
             }
             return;
         }
+        if(e.Args.Contains("--nanazip-open"))
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var paths=e.Args.SkipWhile(arg=>arg!="--nanazip-open").Skip(1).Where(arg=>!arg.StartsWith("--")&&File.Exists(arg)).ToArray();
+                NanaZipIntegration.OpenInFileManager(paths);
+                Shutdown(0);
+            }
+            catch(Exception error)
+            { ShellMenuDiagnostics.Error("nanazip-open", error);MessageBox.Show(error.Message,"NanaZip 兼容功能",MessageBoxButton.OK,MessageBoxImage.Error);Shutdown(2); }
+            return;
+        }
+        if(e.Args.Contains("--nanazip-test"))
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                int index=Array.IndexOf(e.Args,"--nanazip-test");
+                if(index<0||index+1>=e.Args.Length)throw new ArgumentException("缺少待测试的文件。");
+                var result=await NanaZipIntegration.TestArchiveAsync(e.Args[index+1]);
+                if(result.Code>1)ShellMenuDiagnostics.Error("nanazip-test",result.Error.Length>0?result.Error:result.Output);
+                string message=result.Code<=1?"完整性测试通过。":"完整性测试失败：\n"+(result.Error.Length>0?result.Error:result.Output).Trim();
+                MessageBox.Show(message,"NanaZip 兼容后端测试",MessageBoxButton.OK,result.Code<=1?MessageBoxImage.Information:MessageBoxImage.Warning);
+                Shutdown(result.Code<=1?0:2);
+            }
+            catch(Exception error)
+            { ShellMenuDiagnostics.Error("nanazip-test", error);MessageBox.Show(error.Message,"NanaZip 兼容后端测试",MessageBoxButton.OK,MessageBoxImage.Error);Shutdown(2); }
+            return;
+        }
+        if(e.Args.Contains("--checksum-view"))
+        {
+            int index=Array.IndexOf(e.Args,"--checksum-view");
+            int reportIndex=Array.IndexOf(e.Args,"--report");string? report=reportIndex>=0&&reportIndex+1<e.Args.Length?e.Args[reportIndex+1]:null;
+            if(index<0 || index+1>=e.Args.Length || !File.Exists(e.Args[index+1]))
+            {
+                const string missing="找不到要查看校验码的文件。";ShellMenuDiagnostics.Error("checksum-view",missing);
+                if(report!=null){ShutdownMode=ShutdownMode.OnExplicitShutdown;Engine.WriteReport(report,new{Success=false,Error=missing});Shutdown(2);return;}
+                MessageBox.Show(missing,"wushiZIP 校验码",MessageBoxButton.OK,MessageBoxImage.Error);Shutdown(2);return;
+            }
+            string inputPath=e.Args[index+1],algorithm="SHA256";
+            int algorithmIndex=Array.IndexOf(e.Args,"--algorithm");if(algorithmIndex>=0&&algorithmIndex+1<e.Args.Length)algorithm=ChecksumService.Resolve(e.Args[algorithmIndex+1]).Id;
+            if(report!=null)
+            {
+                ShutdownMode=ShutdownMode.OnExplicitShutdown;
+                try { string hash=await ChecksumService.ComputeAsync(inputPath,algorithm);Engine.WriteReport(report,new{Success=true,Path=Path.GetFullPath(inputPath),Algorithm=algorithm,Hash=hash,ManifestCreated=false});Shutdown(0); }
+                catch(Exception error) { ShellMenuDiagnostics.Error("checksum-view",error);Engine.WriteReport(report,new{Success=false,Path=inputPath,Algorithm=algorithm,ManifestCreated=false,Error=error.Message});Shutdown(2); }
+                return;
+            }
+            var checksumWindow=new ChecksumWindow([inputPath],calculateOnOpen:true);MainWindow=checksumWindow;checksumWindow.Show();return;
+        }
+        if(e.Args.Contains("--checksum") || e.Args.Contains("--verify-checksum"))
+        {
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                bool verify=e.Args.Contains("--verify-checksum");string action=verify?"--verify-checksum":"--checksum";int index=Array.IndexOf(e.Args,action);if(index<0||index+1>=e.Args.Length)throw new ArgumentException("缺少校验码输入文件。");
+                string path=e.Args[index+1];string algorithm="SHA256",output=path+".sha256",report="";bool explicitOutput=false;
+                for(int i=0;i<e.Args.Length;i++)switch(e.Args[i]){case "--algorithm":algorithm=ChecksumService.Resolve(e.Args[++i]).Id;break;case "--output":output=e.Args[++i];explicitOutput=true;break;case "--report":report=e.Args[++i];break;case "--data-dir":i++;break;}
+                if(!verify&&!explicitOutput&&report.Length==0)
+                { ShutdownMode=ShutdownMode.OnMainWindowClose;var checksumWindow=new ChecksumWindow([path],calculateOnOpen:true);MainWindow=checksumWindow;checksumWindow.Show();return; }
+                if(verify){var result=await ChecksumService.VerifyManifestAsync(path,algorithm);if(report.Length>0)Engine.WriteReport(report,new{Success=result.Success,Algorithm=algorithm,Result=result});else MessageBox.Show(result.Success?$"全部校验通过（{result.Passed}/{result.Total}）。":string.Join(Environment.NewLine,result.Errors.Take(12)),"wushiZIP 校验码验证",MessageBoxButton.OK,result.Success?MessageBoxImage.Information:MessageBoxImage.Warning);Shutdown(result.Success?0:2);}
+                else{string hash=await ChecksumService.ComputeAsync(path,algorithm);await ChecksumService.WriteManifestAsync([new(path,hash)],algorithm,output);if(report.Length>0)Engine.WriteReport(report,new{Success=true,Algorithm=algorithm,Path=path,Hash=hash,Manifest=output});else{try{Clipboard.SetText(hash);}catch{}MessageBox.Show($"{algorithm}：{hash}\n\n校验码文件：{output}\n\n校验码已尝试复制到剪贴板。","wushiZIP 校验码",MessageBoxButton.OK,MessageBoxImage.Information);}Shutdown(0);}
+            }
+            catch(Exception error) { ShellMenuDiagnostics.Error("checksum",error);int reportIndex=Array.IndexOf(e.Args,"--report");if(reportIndex>=0&&reportIndex+1<e.Args.Length)Engine.WriteReport(e.Args[reportIndex+1],new{Success=false,Error=error.Message});else MessageBox.Show(error.Message,"wushiZIP 校验码",MessageBoxButton.OK,MessageBoxImage.Error);Shutdown(2); }
+            return;
+        }
         if(e.Args.Contains("--compress-ui"))
         {
-            var inputs=new List<string>();for(int i=0;i<e.Args.Length;i++){if(e.Args[i]=="--compress-ui")continue;if(e.Args[i]=="--data-dir"){i++;continue;}inputs.Add(e.Args[i]);}
+            var inputs=new List<string>();for(int i=0;i<e.Args.Length;i++){if(e.Args[i] is "--compress-ui" or "--right-click")continue;if(e.Args[i]=="--data-dir"){i++;continue;}inputs.Add(e.Args[i]);}
             var compressionWindow=new CompressionWindow(inputs);MainWindow=compressionWindow;compressionWindow.Show();return;
         }
         if(e.Args.Contains("--compress"))
@@ -167,7 +237,7 @@ public partial class App : Application
             await dialog.Dispatcher.InvokeAsync(()=>dialog.UpdateLayout());
             SaveSnapshot(dialog,e.Args[settingsSnapshot+1]);Shutdown(0);return;
         }
-        var window=new MainWindow(files,e.Args.Contains("--auto"),e.Args.Contains("--password-book"));MainWindow=window;window.Show();
+        var window=new MainWindow(files,e.Args.Contains("--auto"),e.Args.Contains("--password-book"),e.Args.Contains("--source-output"));MainWindow=window;window.Show();
         int snapshotIndex=Array.IndexOf(e.Args,"--snapshot");
         if(snapshotIndex>=0 && snapshotIndex+1<e.Args.Length)
         {

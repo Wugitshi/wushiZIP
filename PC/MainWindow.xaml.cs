@@ -19,8 +19,10 @@ public partial class MainWindow : Window
     private CancellationTokenSource? cancellation;
     private string? lastOutput;
     private bool busy;
-    public MainWindow(IEnumerable<string>? input = null, bool auto = false, bool fromPasswordBook = false)
+    private readonly bool outputBesideSource;
+    public MainWindow(IEnumerable<string>? input = null, bool auto = false, bool fromPasswordBook = false,bool outputBesideSource=false)
     {
+        this.outputBesideSource=outputBesideSource;
         InitializeComponent(); FilesGrid.ItemsSource = rows;
         string version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
         VersionLabel.Text = "v" + version;
@@ -33,6 +35,8 @@ public partial class MainWindow : Window
         if(fromPasswordBook)Title=$"wushiZIP {version} · 根据密码本解压";
         AddInputs(input ?? []);
         AppendLog("支持 7-Zip ZS 的全部解压格式；隐写和 ENC 解密会自动接入后续解压。");
+        AppendLog(NanaZipIntegration.BackendDescription + "；右键菜单中可直接打开文件管理器或测试压缩包。");
+        if(outputBesideSource){StatusText.Text="本次右键操作将结果保存到压缩包旁。";AppendLog("本次任务已指定将结果保存到每个压缩包所在目录。");}
         if (auto && rows.Count > 0) Loaded += async (_, _) =>
         {
             if(fromPasswordBook&&!passwordBook.Any(p=>p.Enabled))
@@ -58,7 +62,7 @@ public partial class MainWindow : Window
         }
         UpdateCount();
     }
-    private void UpdateCount() { FileCount.Text=$"共 {rows.Count} 个文件 · 选中文件可设单独密码 · 双击结果打开 · Delete 移除"; EmptyHint.Visibility=rows.Count==0?Visibility.Visible:Visibility.Collapsed; }
+    private void UpdateCount() { FileCount.Text=$"共 {rows.Count} 个文件 · 选中文件可设单独密码 · 双击结果打开 · Delete / Backspace 移除"; EmptyHint.Visibility=rows.Count==0?Visibility.Visible:Visibility.Collapsed; }
     internal static bool IsCompanionVolume(string path)
     {
         string name = Path.GetFileName(path);
@@ -70,14 +74,14 @@ public partial class MainWindow : Window
     private void ConfigureFilePasswords(object sender,RoutedEventArgs e)
     {
         if(busy)return;var selected=FilesGrid.SelectedItems.Cast<FileRow>().ToArray();
-        if(selected.Length==0){StatusText.Text="请先选中需要单独设置密码的文件。";return;}
+        if(selected.Length==0){StatusText.Text="请先选中需要单独设置密码的文件；也可把文件拖到上方列表添加。";FilesGrid.AllowDrop=true;FilesGrid.Focus();return;}
         var dialog=new FilePasswordWindow(selected.Length==1?selected[0].Name:$"已选 {selected.Length} 个文件",selected[0].PasswordOptions){Owner=this};
         if(dialog.ShowDialog()==true)foreach(var row in selected){row.PasswordOptions=dialog.PasswordOptions;row.Status="等待处理";}
     }
     private void AddFiles(object sender,RoutedEventArgs e) { var dialog=new OpenFileDialog { Multiselect=true,Title="选择压缩包、隐写文件或 ENC",Filter="所有文件|*.*" }; if(dialog.ShowDialog(this)==true)AddInputs(dialog.FileNames); }
     private void AddFolder(object sender,RoutedEventArgs e) { var dialog=new OpenFolderDialog { Title="选择文件夹（添加该目录中的压缩及隐写文件）" }; if(dialog.ShowDialog(this)==true)AddInputs([dialog.FolderName]); }
     private void ClearFiles(object sender,RoutedEventArgs e) { if(!busy){ rows.Clear();UpdateCount(); } }
-    private void FileKeyDown(object sender,KeyEventArgs e) { if(e.Key==Key.Delete&&!busy){ foreach(var row in FilesGrid.SelectedItems.Cast<FileRow>().ToArray())rows.Remove(row);UpdateCount();e.Handled=true; } }
+    private void FileKeyDown(object sender,KeyEventArgs e) { if((e.Key is Key.Delete or Key.Back)&&!busy){ foreach(var row in FilesGrid.SelectedItems.Cast<FileRow>().ToArray())rows.Remove(row);UpdateCount();e.Handled=true; } }
     private void OnDragOver(object sender,DragEventArgs e) { e.Effects=!busy&&e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true; }
     private void OnDrop(object sender,DragEventArgs e) { if(e.Data.GetData(DataFormats.FileDrop) is string[] files)AddInputs(files); }
     private void ChooseOutput(object sender,RoutedEventArgs e) { if(busy)return;var dialog=new OpenFolderDialog { Title="选择输出目录" };if(dialog.ShowDialog(this)==true)OutputBox.Text=dialog.FolderName; }
@@ -124,7 +128,7 @@ public partial class MainWindow : Window
         var entries=settings.UsePasswordBook?passwordBook.Where(p=>p.Enabled).Select(p=>p.Clone()).ToArray():[];
         var inputPaths=rows.Select(row=>row.FullPath).ToArray();
         var inputPasswords=rows.Where(row=>row.PasswordOptions?.HasOverride==true).ToDictionary(row=>row.FullPath,row=>row.PasswordOptions!,StringComparer.OrdinalIgnoreCase);
-        RunOptions CreateOptions()=>new() { Settings=settings,Passwords=passwords,PasswordEntries=settings.UsePasswordBook?passwordBook.Where(p=>p.Enabled).Select(p=>p.Clone()).ToArray():[],EncPassword=EncPassword.Password.Length>0?EncPassword.Password:null,FilePasswords=inputPasswords,CompanionInputs=inputPaths };
+        RunOptions CreateOptions()=>new() { Settings=settings,OutputBesideSource=outputBesideSource,Passwords=passwords,PasswordEntries=settings.UsePasswordBook?passwordBook.Where(p=>p.Enabled).Select(p=>p.Clone()).ToArray():[],EncPassword=EncPassword.Password.Length>0?EncPassword.Password:null,FilePasswords=inputPasswords,CompanionInputs=inputPaths };
         if(entries.Length>0)AppendLog($"正在自动尝试已保存密码本的 {entries.Length} 条启用记录；密码不会写入任务日志。");
         cancellation=new();SetBusy(true);lastResults.Clear();int done=0;
         var pending=rows.Where(r=>!r.Status.StartsWith("已完成",StringComparison.Ordinal)).ToArray();
@@ -143,6 +147,8 @@ public partial class MainWindow : Window
                 var engine=new Engine(CreateOptions(),observer,cancellation.Token);
                 JobResult result=await Task.Run(()=>engine.ExtractAsync(row.FullPath));
                 lastResults.Add(result);row.Output=result.Output;row.Status=result.Success?(result.Partial?"部分完成":"已完成"):result.Cancelled?"已取消":"失败："+result.Message;
+                if(!result.Success&&!result.Cancelled)ShellMenuDiagnostics.Error("extract",result.Message);
+                else if(result.Partial)ShellMenuDiagnostics.Error("extract-partial",string.Join(" | ",result.Warnings!.Select(w=>w.Message)));
                 if(result.Success)
                 {
                     foreach(string source in engine.ConsumedInputs)pairedResults[source]=result;
@@ -166,14 +172,21 @@ public partial class MainWindow : Window
             ProgressBar.Value=success==lastResults.Count&&lastResults.Count>0?100:0;
             if(settings.OpenAfter&&lastResults.Any(r=>r.Success))OpenFolder(lastResults.First(r=>r.Success).Output!);
         }
-        catch(Exception e){AppendLog(e.Message);StatusText.Text="处理停止："+e.Message;}
+        catch(Exception e){ShellMenuDiagnostics.Error("extract-run",e);AppendLog(e.Message);StatusText.Text="处理停止："+e.Message;}
         finally { SetBusy(false);cancellation.Dispose();cancellation=null;passwords.Clear(); }
     }
     private void OpenCompression(object sender,RoutedEventArgs e){if(!busy)new CompressionWindow(rows.Select(row=>row.FullPath)){Owner=this}.ShowDialog();}
+    private void OpenChecksum(object sender,RoutedEventArgs e)
+    {
+        if(busy)return;
+        var selected=FilesGrid.SelectedItems.Cast<FileRow>().Select(row=>row.FullPath).ToArray();
+        var inputs=selected.Length>0?selected:rows.Select(row=>row.FullPath).ToArray();
+        new ChecksumWindow(inputs){Owner=this}.ShowDialog();
+    }
     private void ConfigureRename(object sender,RoutedEventArgs e){if(!busy)new RenameSettingsWindow(settings){Owner=this}.ShowDialog();}
     private void SetBusy(bool value)
     {
-        busy=value;CompressButton.IsEnabled=FilePasswordButton.IsEnabled=!value;AddButton.IsEnabled=FolderButton.IsEnabled=ClearButton.IsEnabled=StartButton.IsEnabled=!value;
+        busy=value;CompressButton.IsEnabled=ChecksumButton.IsEnabled=FilePasswordButton.IsEnabled=!value;AddButton.IsEnabled=FolderButton.IsEnabled=ClearButton.IsEnabled=StartButton.IsEnabled=!value;
         OutputBox.IsEnabled=Password.IsEnabled=EncPassword.IsEnabled=RecursiveBox.IsEnabled=OpenAfterBox.IsEnabled=UseBookBox.IsEnabled=SavePasswordsBox.IsEnabled=!value;
         DeleteOriginalBox.IsEnabled=FinalFilesOnlyBox.IsEnabled=!value;
         CancelButton.Visibility=value?Visibility.Visible:Visibility.Collapsed;
@@ -205,7 +218,7 @@ public partial class MainWindow : Window
             if(install)
             {
                 ShellIntegration.Install();
-                AppendLog("右键菜单已生效：右键文件 → wushiZIP 一键解压；加密文件可在窗口输入密码后重试。");
+                AppendLog("右键菜单已生效：右键文件 → wushiZIP，可选择解压、压缩 / 加密，以及 NanaZip 兼容文件管理器和完整性测试。");
             }else {ShellIntegration.Remove();AppendLog("已移除右键菜单。");}
         }catch(Exception error){MessageBox.Show(this,error.Message,"右键菜单");}
     }

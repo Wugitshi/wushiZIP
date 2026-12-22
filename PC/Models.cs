@@ -13,6 +13,8 @@ public sealed class Settings
     public bool OpenAfter { get; set; } = true;
     public int MaxDepth { get; set; } = 12;
     public bool UsePasswordBook { get; set; } = true;
+    /// <summary>0 lets wushiZIP choose a conservative processor based default.</summary>
+    public int PasswordMatchThreads { get; set; }
     public int PasswordCodePage { get; set; } = 65001;
     public bool TryCommonPasswordEncodings { get; set; }
     public bool ProtectPasswordBook { get; set; } = true;
@@ -22,6 +24,10 @@ public sealed class Settings
     public bool FinalFilesOnly { get; set; }
     public string RenameTemplate { get; set; } = "{}（）";
     public string RenameTimeFormat { get; set; } = "yyyy-MM-dd HH-mm-ss";
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int EffectivePasswordMatchThreads => PasswordMatchThreads <= 0
+        ? Math.Clamp(Environment.ProcessorCount / 2, 1, 8)
+        : Math.Clamp(PasswordMatchThreads, 1, 32);
     public static string SettingsFile => Path.Combine(AppDataPaths.DataDirectory, "settings.json");
     public static Settings Load()
     {
@@ -46,6 +52,7 @@ public sealed record ProgressUpdate(string Message, int? Percent = null);
 public sealed class RunOptions
 {
     public required Settings Settings { get; init; }
+    public bool OutputBesideSource { get; init; }
     public IReadOnlyList<string> Passwords { get; init; } = [""];
     public string? EncPassword { get; init; }
     public IReadOnlyList<PasswordBookEntry> PasswordEntries { get; init; } = [];
