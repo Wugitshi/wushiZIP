@@ -1,5 +1,7 @@
 # wushiZIP
 
+简体中文 · [English](README.en.md)
+
 wushiZIP 是面向 Windows 和 Android 的压缩与解压工具。Apple 目录是跨端移植实验工程，见 [Apple 说明](Apple/README.md)。
 
 ## GitHub Actions
@@ -10,7 +12,9 @@ Windows 应用源码在 [PC](PC/)，安装器在 [installer](installer/)，Andro
 
 ## 构建依赖
 
-.NET 包由 NuGet 还原。GitHub Actions 安装 SDK 与工具链，下载固定版本的 Windows 工具，编译 RHash 和 Android HatchZip。旧 Java 和 Android 原生构建输入由 `scripts/build/build-inputs.json` 锁定到历史提交，并在构建前按 SHA-256 校验后恢复。第三方源码、许可证、图标及回归样本随源码保留。
+- **.NET** 依赖由 NuGet 还原。
+- **归档后端**使用 [HatchZip](https://github.com/xevrion/hatchzip)。Windows 下载并校验固定版本的 CLI，Android 使用 Rust 和 NDK 从锁定源码编译 ARM64 原生库。
+- **其余构建输入**由 GitHub Actions 准备，包括固定版本的 Windows 工具、从源码编译的 RHash，以及通过 `scripts/build/build-inputs.json` 锁定并按 SHA-256 校验的旧版 Java 和 Android 原生文件。
 
 ## 归档工具
 
@@ -18,4 +22,24 @@ Windows 应用源码在 [PC](PC/)，安装器在 [installer](installer/)，Andro
 
 ## 鸣谢
 
-[7-Zip ZS](https://github.com/mcmilk/7-Zip-zstd)、[PeaZip](https://github.com/peazip/PeaZip)、[SteganographierGUI](https://github.com/cenglin123/SteganographierGUI)、[Apate](https://github.com/rippod/apate) 和 [NanaZip](https://github.com/M2Team/NanaZip) 等项目。随附组件的源码与许可见各组件目录。
+感谢这些开源项目的维护者和贡献者。wushiZIP 的归档处理、文件校验和格式兼容功能受益于他们的工作。
+
+### 归档与校验
+
+| 项目 | 在 wushiZIP 中的用途 |
+| --- | --- |
+| **[HatchZip](https://github.com/xevrion/hatchzip)** | 断点续解压与可选的空间回收 |
+| **[7-Zip ZS](https://github.com/mcmilk/7-Zip-zstd)** | 压缩、解压和归档目录浏览 |
+| **[PeaZip](https://github.com/peazip/PeaZip)** | 扩展压缩格式及配套后端 |
+| **[Ratarmount](https://github.com/mxmlnkn/ratarmount)** | 为 TAR 系列归档建立索引，按需读取选中的文件 |
+| **[RHash](https://github.com/rhash/RHash)** | Windows 端文件校验码计算 |
+
+### 格式与桌面集成
+
+| 项目 | 在 wushiZIP 中的用途 |
+| --- | --- |
+| **[SteganographierGUI](https://github.com/cenglin123/SteganographierGUI)** | 隐写文件的格式兼容参考 |
+| **[Apate](https://github.com/rippod/apate)** | MP4 封装的格式兼容参考 |
+| **[NanaZip](https://github.com/M2Team/NanaZip)** | Windows 文件管理器和右键菜单的兼容参考 |
+
+随附组件的来源与许可证可在 [第三方目录](third-party/) 和各组件目录中查看。
