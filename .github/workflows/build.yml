@@ -55,6 +55,7 @@ jobs:
           if-no-files-found: error
 
   android:
+    environment: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && 'android-release' || 'android-test' }}
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
@@ -90,11 +91,34 @@ jobs:
       - name: Build and verify unsigned APK
         shell: cmd
         run: python android/android/build_android.py --sdk "%ANDROID_HOME%" --build-dir artifacts/android --hatchzip-library artifacts/android-native/libhatchzip_android.so --unsigned
+      - name: Sign and verify release APK
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          $apk = Get-Item artifacts/android/*-arm64-unsigned.apk
+          $signed = $apk.FullName.Replace('-unsigned.apk', '.apk')
+          $key = Join-Path $env:RUNNER_TEMP 'android-release.p12'
+          $signer = Join-Path $env:ANDROID_HOME 'build-tools/35.0.1/lib/apksigner.jar'
+          try {
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:KEYSTORE_B64))
+            java -jar $signer sign --ks $key --ks-key-alias $env:KEY_ALIAS --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out $signed $apk.FullName
+            if ($LASTEXITCODE) { throw 'APK signing failed' }
+          } finally {
+            Remove-Item -LiteralPath $key -ErrorAction SilentlyContinue
+          }
+          $report = java -jar $signer verify --verbose --print-certs $signed
+          if ($LASTEXITCODE) { throw 'APK verification failed' }
+          $expected = '5d41cac1543a56526fbd69168e39c63501511323602736b895a02ec48d4214ad'
+          if ($report -notcontains "Signer #1 certificate SHA-256 digest: $expected") { throw 'Unexpected signing certificate' }
       - uses: actions/upload-artifact@v6
         with:
-          name: wushiZIP-android-arm64-unsigned
+          name: wushiZIP-android-arm64${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && '-signed' || '-unsigned' }}
           path: |
-            artifacts/android/*-arm64-unsigned.apk
+            artifacts/android/${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && '*-arm64.apk' || '*-arm64-unsigned.apk' }}
             artifacts/android/badging.txt
           if-no-files-found: error
 
