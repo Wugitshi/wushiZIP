@@ -13,9 +13,15 @@
   </PropertyGroup>
   <ItemGroup><PackageReference Include="SharpCompress" Version="0.39.0"/></ItemGroup>
   <ItemGroup><Resource Include="app.ico"/></ItemGroup>
+  <PropertyGroup>
+    <WushiZipToolsDir Condition="'$(WushiZipToolsDir)' == ''">$(MSBuildThisFileDirectory)..\..\PC\tools</WushiZipToolsDir>
+  </PropertyGroup>
   <ItemGroup>
-    <Content Include="..\..\PC\tools\7zip\7z.exe" Link="tools\7zip\7z.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\PC\tools\7zip\7z.dll" Link="tools\7zip\7z.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\PC\tools\checksum\librhash.dll" Link="tools\checksum\librhash.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(WushiZipToolsDir)\hatchzip\**\*" Link="tools\hatchzip\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(WushiZipToolsDir)\ratarmount\**\*" Exclude="$(WushiZipToolsDir)\ratarmount\**\__pycache__\**;$(WushiZipToolsDir)\ratarmount\ratarmount_bridge.py" Link="tools\ratarmount\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="ratarmount_bridge.py" Link="tools\ratarmount\ratarmount_bridge.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(WushiZipToolsDir)\7zip\**\*" Link="tools\7zip\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(WushiZipToolsDir)\checksum\**\*" Link="tools\checksum\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(WushiZipToolsDir)\enc\**\*" Link="tools\enc\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

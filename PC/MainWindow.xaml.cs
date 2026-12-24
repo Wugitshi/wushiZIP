@@ -195,7 +195,8 @@ public partial class MainWindow : Window
     private void CancelRun(object sender,RoutedEventArgs e) { cancellation?.Cancel();StatusText.Text="正在取消并清理临时文件…"; }
     private void OnClosing(object? sender,CancelEventArgs e)
     { if(busy){cancellation?.Cancel();e.Cancel=true;StatusText.Text="正在取消；清理完成后可关闭窗口。";} }
-    private void OpenSelected(object sender,MouseButtonEventArgs e) { if(FilesGrid.SelectedItem is FileRow row&&row.Output!=null)OpenFolder(row.Output); }
+    private void OpenSelected(object sender,MouseButtonEventArgs e) { if(busy)return;if(FilesGrid.SelectedItem is FileRow row&&row.Output!=null)OpenFolder(row.Output);else OpenArchiveTools(sender,new()); }
+    private void OpenArchiveTools(object sender,RoutedEventArgs e) { if(busy)return;var selected=FilesGrid.SelectedItems.Cast<FileRow>().ToArray();var inputs=selected.Length>0?selected.Select(row=>row.FullPath):rows.Select(row=>row.FullPath);new ArchiveToolsWindow(inputs,selected.FirstOrDefault()?.PasswordOptions?.UnifiedPassword??Password.Password,OutputBox.Text){Owner=this}.ShowDialog(); }
     private void OpenOutput(object sender,RoutedEventArgs e) { if(lastOutput!=null)OpenFolder(lastOutput);else if(OutputBox.Text.Length>0&&Directory.Exists(OutputBox.Text))OpenFolder(OutputBox.Text); }
     private void OpenFolder(string path) { try{Process.Start(new ProcessStartInfo("explorer.exe"){ArgumentList={path},UseShellExecute=true});}catch(Exception e){AppendLog(e.Message);} }
     private void OpenHelp(object sender,RoutedEventArgs e)

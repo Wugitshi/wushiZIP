@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <AppleBuildCacheRoot>$(MSBuildThisFileDirectory)../../缓存/构建/Apple/</AppleBuildCacheRoot>
+    <AppleBuildCacheRoot>$(MSBuildThisFileDirectory)../artifacts/apple/</AppleBuildCacheRoot>
     <RestorePackagesPath>$(AppleBuildCacheRoot)packages/</RestorePackagesPath>
     <BaseIntermediateOutputPath>$(AppleBuildCacheRoot)$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(AppleBuildCacheRoot)$(MSBuildProjectName)/bin/</BaseOutputPath>

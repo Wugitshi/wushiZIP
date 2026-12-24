@@ -1,0 +1,291 @@
+{
+  "repository": "Kinotern/wushiZIP",
+  "commit": "e0e44a38ba30bfe7d0995e88a33ab9755aadad0d",
+  "files": [
+    {
+      "path": "android/android/deps/commons-compress-1.21-sources.jar",
+      "source": "安卓/android/deps/commons-compress-1.21-sources.jar",
+      "sha256": "f64973e7c00455e819bcf8b74dda6e91b3e09557135b11b3603c2ba7a0e5479b",
+      "profiles": []
+    },
+    {
+      "path": "android/android/deps/commons-compress-1.21.jar",
+      "source": "安卓/android/deps/commons-compress-1.21.jar",
+      "sha256": "6aecfd5459728a595601cfa07258d131972ffc39b492eb48bdd596577a2f244a",
+      "profiles": []
+    },
+    {
+      "path": "android/android/deps/ecj-3.38.0.jar",
+      "source": "安卓/android/deps/ecj-3.38.0.jar",
+      "sha256": "97c566b120009c203a2fc8b291f4a9adbc171cf1ccb70f06f6b4e1828c00ce8e",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/enc-core.jar",
+      "source": "安卓/android/enc-core.jar",
+      "sha256": "54031ac8d7c6a135515caa8dd9469acac8bdb61c601aa35f4040be2927f9bf76",
+      "profiles": []
+    },
+    {
+      "path": "android/android/project/assets/media/7z.sfx",
+      "source": "安卓/android/project/assets/media/7z.sfx",
+      "sha256": "711c41754b12e60d8e9dcf403c3d747173a07493abafffe97e60d99dc598fbba",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/lib7zrunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/lib7zrunner.so",
+      "sha256": "f2e5d0038266b4b6c90dd31d72493fc9baa148a71d44a0d2d7d794afd38414cd",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/liblpaq1runner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/liblpaq1runner.so",
+      "sha256": "49135d5f4809df1c7b56cf5673740ce1f139c10d7aeb0691fa2514df53a13a26",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/liblpaq5runner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/liblpaq5runner.so",
+      "sha256": "a476c8f25b923a39832fc8af6cf964995ce124d1e4b4f93f869f50b5c2108810",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/liblpaq8runner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/liblpaq8runner.so",
+      "sha256": "be780c3c4750ec51dddb8cd20f58bf98cad14ec27df065e442cff4900e885433",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/libpaq8frunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/libpaq8frunner.so",
+      "sha256": "81f1b629e8ce940c5e4d9de1bb586aabd864ab582d8bdd7082d82bee7e831681",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/libpaq8jdrunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/libpaq8jdrunner.so",
+      "sha256": "78da954205ae8524c58184f0a575f3ba276035c8a70f2c1e46c8a9d1ba8c0219",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/libpaq8lrunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/libpaq8lrunner.so",
+      "sha256": "9807cf97d7a1c1a676ea9922718d1e1a309ad5c32fe8ab20880588b76259b8e2",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/libpaq8orunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/libpaq8orunner.so",
+      "sha256": "13cdda89f4fc9d4014e85660c52ce93d4ddc4a9cc012a2fb7ac517914d3c6492",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/arm64-v8a/libzpaqrunner.so",
+      "source": "安卓/android/project/libs/arm64-v8a/libzpaqrunner.so",
+      "sha256": "d73cfa7a5206b5ed20797a35300e3a71184ee2b62d482136fe59ab4372cdc550",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/compress-extra.jar",
+      "source": "安卓/android/project/libs/compress-extra.jar",
+      "sha256": "31b472046162a8c60bb6290f05098908ce1947e6324cec61ef0c99c9df72beda",
+      "profiles": [
+        "android"
+      ]
+    },
+    {
+      "path": "android/android/project/libs/enc-core.jar",
+      "source": "安卓/android/project/libs/enc-core.jar",
+      "sha256": "2ed0872b9228e006f30c135a86cb1705ee5ecf6beaebaa262cfc51d164fb29e6",
+      "profiles": [
+        "windows",
+        "android"
+      ]
+    },
+    {
+      "path": "third-party/PeaZip/peazip-11.5.0.src/dev/_tsc.obj",
+      "source": "第三方/PeaZip/peazip-11.5.0.src/dev/_tsc.obj",
+      "sha256": "06486837175428e074c5604d146d4821af89fb2aa907c5b2e2a481e4f00cdf8c",
+      "profiles": []
+    },
+    {
+      "path": "third-party/PeaZip/peazip-11.5.0.src/dev/project_demo_lib.obj",
+      "source": "第三方/PeaZip/peazip-11.5.0.src/dev/project_demo_lib.obj",
+      "sha256": "e385c2ef37956d952098689ff1a5b2f6f5d452e1b80254d2b54d32409151e667",
+      "profiles": []
+    },
+    {
+      "path": "third-party/PeaZip/peazip-11.5.0.src/dev/project_pea.obj",
+      "source": "第三方/PeaZip/peazip-11.5.0.src/dev/project_pea.obj",
+      "sha256": "ce24e5d8f8f27c5b43c8b5aeb7a1e16e35b35cd22b954edb58924bd5c46899aa",
+      "profiles": []
+    },
+    {
+      "path": "third-party/PeaZip/peazip-11.5.0.src/dev/project_peach.obj",
+      "source": "第三方/PeaZip/peazip-11.5.0.src/dev/project_peach.obj",
+      "sha256": "940d52f7e66844c6b2bd00ca1dfcf9bb6bd2371675890780d4792970cb70ebe5",
+      "profiles": []
+    },
+    {
+      "path": "third-party/lpaq1/lpaq1.exe",
+      "source": "第三方/lpaq1/lpaq1.exe",
+      "sha256": "6196771c94477dff0c5bca8ffb8a37c1fe6e8dd696f17fa991faef743db889ad",
+      "profiles": []
+    },
+    {
+      "path": "third-party/lpaq5/Lpaq5.exe",
+      "source": "第三方/lpaq5/Lpaq5.exe",
+      "sha256": "773e1ace9b7e771af8fda6fb7d560f463b5ada6d2250d06f70a87d3616a484b9",
+      "profiles": []
+    },
+    {
+      "path": "third-party/lpaq8/lpaq8.exe",
+      "source": "第三方/lpaq8/lpaq8.exe",
+      "sha256": "52674de2e06ecc07ae9c4101de73203bb04a916b42ef2a4b71f403294441b227",
+      "profiles": []
+    },
+    {
+      "path": "third-party/lpaq8/lpaq8e.exe",
+      "source": "第三方/lpaq8/lpaq8e.exe",
+      "sha256": "851307dc12dd25caaadcfe2eaa30c0105bd6a08490ca6370c69af060310ea9b4",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8f/paq7asm-x86_64.o",
+      "source": "第三方/paq8f/paq7asm-x86_64.o",
+      "sha256": "d1b3058ca9af9d0da50a779820411a01f7c9daf7743877c0ade860f66a572425",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8f/paq8f.exe",
+      "source": "第三方/paq8f/paq8f.exe",
+      "sha256": "76d50ec1a7e0d664443fdf8a355b9d3571761ba0b519c4a8fae5b2a725f07af8",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8f/paq8f32",
+      "source": "第三方/paq8f/paq8f32",
+      "sha256": "c816775a9742adaca9aafd2e33bad31d656692de2bba5fed7b77c478fd447ed0",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8f/paq8f64",
+      "source": "第三方/paq8f/paq8f64",
+      "sha256": "658aa52d23925bf32bef9ca807b8967cb7aee30ec644ce4a11405a17471fc82b",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq-8jd_intel.exe",
+      "source": "第三方/paq8jd/paq-8jd_intel.exe",
+      "sha256": "6c89b7f702c3bd292c3d4921a1fa0848323b63575b08ce50408dc850273c9b0e",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq7asm-x86_64.o",
+      "source": "第三方/paq8jd/paq7asm-x86_64.o",
+      "sha256": "d1b3058ca9af9d0da50a779820411a01f7c9daf7743877c0ade860f66a572425",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq8jd.exe",
+      "source": "第三方/paq8jd/paq8jd.exe",
+      "sha256": "9692679ae6b64c8a78a2f0065e751196f43f7bad4576a0ef955e02af15245d7a",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq8jd32",
+      "source": "第三方/paq8jd/paq8jd32",
+      "sha256": "94388580c70d808215dbdbc1b940156279a2b69d5494cffe7b9f3ecc907a3651",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq8jd64",
+      "source": "第三方/paq8jd/paq8jd64",
+      "sha256": "83bf142de4b12d6fe375fe08b159743a5962d7b7dd65a643632509ec8df78113",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8jd/paq8jdsse.exe",
+      "source": "第三方/paq8jd/paq8jdsse.exe",
+      "sha256": "e06fd33070cc5dede56276f81c60ed8825a77197c90e0610f3a37b8f28785e59",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8l/paq-8l_intel.exe",
+      "source": "第三方/paq8l/paq-8l_intel.exe",
+      "sha256": "fa41cab4b333df8530c7234d9813676e95e4328d5c72d6776c5cc1742f000a7d",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8l/paq8l",
+      "source": "第三方/paq8l/paq8l",
+      "sha256": "720890a18cb4402d2ee51c653d9d25735e3724fe16b981208886907e0b8a79c6",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8l/paq8l.exe",
+      "source": "第三方/paq8l/paq8l.exe",
+      "sha256": "3ddd7b97e4b2f5cb26883431f00bd6d17036f72d12ac60b800984447161cdcd4",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8o/paq7asm.obj",
+      "source": "第三方/paq8o/paq7asm.obj",
+      "sha256": "39e4eff164c41fccb1a04a0212338e689e765a78560d9ab58b265833c0cac6cd",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8o/paq7asmsse.obj",
+      "source": "第三方/paq8o/paq7asmsse.obj",
+      "sha256": "d3a9bb2967bb4e6a5110b1163fd7a7296f68308dec0a63e95498d962117119a8",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8o/paq8o.exe",
+      "source": "第三方/paq8o/paq8o.exe",
+      "sha256": "21b269f8cfa8fb7461011dbd82a0475c57bff749a5c11ec70df5b7383b04f001",
+      "profiles": []
+    },
+    {
+      "path": "third-party/paq8o/paq8osse.exe",
+      "source": "第三方/paq8o/paq8osse.exe",
+      "sha256": "2221fa1e68c0744bf8f1a49738c329fc946a995e5130b17333df43efcd05de2a",
+      "profiles": []
+    },
+    {
+      "path": "third-party/zpaq715/zpaq.exe",
+      "source": "第三方/zpaq715/zpaq.exe",
+      "sha256": "a0f127a70943b0262060498c1723c795a8e2980f1acf0c42ee8c1dae72ae54b5",
+      "profiles": []
+    },
+    {
+      "path": "third-party/zpaq715/zpaq64.exe",
+      "source": "第三方/zpaq715/zpaq64.exe",
+      "sha256": "7a94b4f1d6323a758c7b0b6344036f166bff0fd44f1c3c86f05b3688023496cb",
+      "profiles": []
+    }
+  ]
+}

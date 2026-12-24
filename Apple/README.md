@@ -1,6 +1,6 @@
 # wushiZIP Apple 端
 
-Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归档代码位于 WushiZip.Core，UI 和 Apple 文件导入/分享接口位于 WushiZip.App，并复用用户选定的应用图标。PC 版 WPF 和现有 Java/Windows 子进程后端没有被直接复用。构建中间文件和输出统一写入仓库根目录的 缓存/构建/Apple。
+Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归档代码位于 WushiZip.Core，UI 和 Apple 文件导入/分享接口位于 WushiZip.App，并复用用户选定的应用图标。PC 版 WPF 和现有 Java/Windows 子进程后端没有被直接复用。构建中间文件和输出统一写入仓库根目录的 `artifacts/apple/`。
 
 ## 当前可用范围
 
@@ -16,16 +16,16 @@ Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归
 
 ## 构建
 
-需要 .NET 11 SDK 11.0.101、.NET MAUI 11.0.20、iOS 与 Mac Catalyst workloads、Xcode 27 和 Apple SDK。iOS/Mac Catalyst 原生构建需要 macOS；GitHub Actions 工作流在 xcode-27 runner 上构建 iOS Simulator 与 Mac Catalyst 未签名 app bundle。
+需要 .NET 11 SDK 11.0.101、.NET MAUI 11.0.20、iOS 与 Mac Catalyst workloads、相匹配的 Xcode 和 Apple SDK。
 
 Windows 可完成 Apple 目标的托管代码编译检查；`dotnet build`/`dotnet publish` 可以生成平台目标 DLL、依赖及运行时支持文件，但不会生成可安装的 `.app` 或 `.ipa`。本机验证结果也确认 Windows 没有 `xcodebuild`/`xcrun`，因此最终 Apple SDK 链接和 app bundle 生成必须在 macOS/Xcode 环境完成。
 
 构建命令示例：
 
-    cd 源代码/Apple
+    cd Apple
     dotnet workload install maui-ios maui-maccatalyst
-    dotnet restore 'WushiZip.App/WushiZip.App.csproj'
-    dotnet build 'WushiZip.App/WushiZip.App.csproj' -c Release -f net11.0-ios -p:RuntimeIdentifier=iossimulator-arm64 -p:EnableCodeSigning=false
-    dotnet build 'WushiZip.App/WushiZip.App.csproj' -c Release -f net11.0-maccatalyst -p:RuntimeIdentifier=maccatalyst-arm64 -p:EnableCodeSigning=false
+    bash build-apple.sh
 
-安装到 iPhone/iPad、TestFlight 或分发签名版 Mac app 需要 Apple 开发者证书与 provisioning profile；本工作流只生成未签名构建产物。
+脚本目标产物：arm64/x64 Mac Catalyst .app ZIP 与 ad-hoc 签名 DMG、iOS Simulator ARM64 ZIP、iOS 真机架构未签名 IPA，及 SHA256SUMS。未签名 IPA 不能直接安装到 iPhone；正式分发和公证需要持有者的 Apple 证书与描述文件。Mac 当前不进行 Apple 公证。
+
+GitHub Actions 的 [Build wushiZIP 工作流](../.github/workflows/build.yml) 在 macOS 上运行上述脚本。成功后可在该次运行的 Artifacts 区域分别下载 Mac DMG 和 iOS 真机未签名 IPA。 同一页面的 `wushiZIP-all-platforms` 包含全部平台的产物。

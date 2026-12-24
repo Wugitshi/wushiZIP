@@ -1,0 +1,172 @@
+name: Build wushiZIP
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_NO_COMPILE: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Add MinGW to PATH
+        shell: msys2 {0}
+        run: cygpath -w /ucrt64/bin >> "$GITHUB_PATH"
+      - name: Restore pinned Windows build inputs
+        run: python scripts/build/restore_inputs.py windows
+      - name: Build application and installer
+        run: python scripts/build/windows.py
+      - name: Verify standalone installer
+        run: python scripts/diagnostics/check_installer.py --build artifacts/windows --output artifacts/install-check
+      - name: Verify installed archive backends
+        run: python tests/归档增强/验证安装后归档后端.py --installed-root artifacts/install-check/installed --scratch artifacts/archive-check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-windows-x64
+          path: artifacts/windows/
+          if-no-files-found: error
+
+  android:
+    environment: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && 'android-release' || 'android-test' }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK components
+        shell: pwsh
+        run: |
+          $sdkRoot = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }
+          if (-not $sdkRoot) { throw 'Android SDK is missing from the runner.' }
+          $sdkManager = Join-Path $sdkRoot 'cmdline-tools/latest/bin/sdkmanager.bat'
+          if (-not (Test-Path -LiteralPath $sdkManager -PathType Leaf)) {
+            throw "Android SDK manager is missing: $sdkManager"
+          }
+          & $sdkManager "--sdk_root=$sdkRoot" --install 'platforms;android-35' 'build-tools;35.0.1' 'ndk;30.0.16248370'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "ANDROID_HOME=$sdkRoot" >> $env:GITHUB_ENV
+      - name: Set up Rust for Android
+        run: rustup toolchain install 1.98.1 --profile minimal --target aarch64-linux-android
+      - name: Build HatchZip Android native library
+        shell: cmd
+        run: python scripts/build/android_native.py --ndk "%ANDROID_HOME%/ndk/30.0.16248370" --output artifacts/android-native/libhatchzip_android.so
+      - name: Restore pinned Android build inputs
+        run: python scripts/build/restore_inputs.py android
+      - name: Build and verify unsigned APK
+        shell: cmd
+        run: python android/android/build_android.py --sdk "%ANDROID_HOME%" --build-dir artifacts/android --hatchzip-library artifacts/android-native/libhatchzip_android.so --unsigned
+      - name: Sign and verify release APK
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          $apk = Get-Item artifacts/android/*-arm64-unsigned.apk
+          $signed = $apk.FullName.Replace('-unsigned.apk', '.apk')
+          $key = Join-Path $env:RUNNER_TEMP 'android-release.p12'
+          $signer = Join-Path $env:ANDROID_HOME 'build-tools/35.0.1/lib/apksigner.jar'
+          try {
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:KEYSTORE_B64))
+            java -jar $signer sign --ks $key --ks-key-alias $env:KEY_ALIAS --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out $signed $apk.FullName
+            if ($LASTEXITCODE) { throw 'APK signing failed' }
+          } finally {
+            Remove-Item -LiteralPath $key -ErrorAction SilentlyContinue
+          }
+          $report = java -jar $signer verify --verbose --print-certs $signed
+          if ($LASTEXITCODE) { throw 'APK verification failed' }
+          $expected = '5d41cac1543a56526fbd69168e39c63501511323602736b895a02ec48d4214ad'
+          if ($report -notcontains "Signer #1 certificate SHA-256 digest: $expected") { throw 'Unexpected signing certificate' }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-android-arm64${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && '-signed' || '-unsigned' }}
+          path: |
+            artifacts/android/${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && '*-arm64.apk' || '*-arm64-unsigned.apk' }}
+            artifacts/android/badging.txt
+          if-no-files-found: error
+
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: Apple/global.json
+      - name: Install Apple workloads
+        working-directory: Apple
+        run: dotnet workload install maui-ios maui-maccatalyst --version 11.0.101.2
+      - name: Build native Apple packages
+        run: bash Apple/build-apple.sh
+      - name: Verify DMGs and device IPA
+        working-directory: artifacts/apple/dist
+        run: |
+          shasum -a 256 -c SHA256SUMS.txt
+          for arch in arm64 x64; do
+            hdiutil verify "wushiZIP-maccatalyst-$arch.dmg"
+          done
+          ipa=wushiZIP-ios-arm64-UNSIGNED.ipa
+          unzip -tq "$ipa"
+          unzip -p "$ipa" Payload/wushiZIP.app/Info.plist | plutil -extract CFBundleSupportedPlatforms.0 raw - | grep -Fx iPhoneOS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-mac-dmg
+          path: artifacts/apple/dist/*.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-ios-arm64-unsigned
+          path: artifacts/apple/dist/*.ipa
+          if-no-files-found: error
+
+  bundle:
+    name: Bundle all platforms
+    needs: [windows, android, apple]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v6
+        with:
+          name: wushiZIP-all-platforms
+          pattern: 'wushiZIP-*'
+          separate-directories: true
