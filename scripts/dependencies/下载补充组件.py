@@ -1,7 +1,7 @@
 from pathlib import Path
 import urllib.request,json,hashlib,zipfile,sys,concurrent.futures
 sys.stdout.reconfigure(encoding='utf-8')
-workspace=Path(__file__).resolve().parent.parent;root=workspace/'缓存/下载组件'
+workspace=Path(__file__).resolve().parents[3];root=workspace/'缓存/下载组件'
 data=json.loads((workspace/'缓存/组件研究/PeaZip.json').read_text(encoding='utf-8'))
 def download(name):
     target=root/name;asset=next(item for item in data['release']['assets'] if item['name']==name)

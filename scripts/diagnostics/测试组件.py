@@ -1,7 +1,7 @@
 from pathlib import Path
 import json, subprocess, sys, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
-workspace=Path(__file__).resolve().parent.parent
+workspace=Path(__file__).resolve().parents[3]
 root=workspace/'缓存/组件测试';root.mkdir(exist_ok=True)
 (root/'payload.tar').write_bytes(b'test archive contents'*300)
 tools=workspace/'PC/tools/peazip';jobs=[

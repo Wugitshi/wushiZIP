@@ -1,7 +1,7 @@
 from pathlib import Path
 import concurrent.futures, hashlib, json, sys, urllib.request
 sys.stdout.reconfigure(encoding='utf-8')
-workspace=Path(__file__).resolve().parent.parent
+workspace=Path(__file__).resolve().parents[3]
 root=workspace/'缓存/组件研究';downloads=workspace/'缓存/下载组件';downloads.mkdir(exist_ok=True)
 jobs=[
 ('https://raw.githubusercontent.com/peazip/PeaZip/sources/README.md',root/'PeaZip-README.md'),

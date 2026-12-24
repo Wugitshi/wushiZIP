@@ -1,8 +1,8 @@
 from pathlib import Path
 import subprocess,sys,concurrent.futures
 sys.stdout.reconfigure(encoding='utf-8')
-workspace=Path(__file__).resolve().parent.parent
-third=workspace/'源代码/第三方'
+workspace=Path(__file__).resolve().parents[3]
+third=Path(__file__).resolve().parents[2]/'third-party'
 temporary=r'''
 // wushiZIP: use exclusive temporary files in the job working directory.
 #include <fcntl.h>

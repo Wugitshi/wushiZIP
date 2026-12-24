@@ -1,7 +1,7 @@
 from pathlib import Path
 import concurrent.futures, json, urllib.request, sys
 sys.stdout.reconfigure(encoding='utf-8')
-root=Path(__file__).resolve().parent.parent/'缓存'/'组件研究'
+root=Path(__file__).resolve().parents[3]/'缓存'/'组件研究'
 root.mkdir(parents=True,exist_ok=True)
 repos=['mcmilk/7-Zip-zstd','peazip/PeaZip','cenglin123/SteganographierGUI','rippod/apate']
 def fetch(repo):

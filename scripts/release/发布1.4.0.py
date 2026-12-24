@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, io, json, shutil, zipfile
 from PIL import Image
 
-source=Path(__file__).resolve().parent;workspace=source.parent;version='1.4.0'
+source=Path(__file__).resolve().parents[2];workspace=source.parent;version='1.4.0'
 parser=argparse.ArgumentParser();parser.add_argument('--build-dir',type=Path,required=True);parser.add_argument('--pc-build-dir',type=Path,required=True);args=parser.parse_args()
 build=args.build_dir.resolve();pcbuild=args.pc_build_dir.resolve()
 assert build.is_relative_to(workspace) and pcbuild.is_relative_to(workspace)
@@ -22,10 +22,10 @@ for name,relative in {
     report=json.loads((workspace/relative).read_text(encoding='utf-8-sig'));assert report['passed']==report['total'] and report['total']>0,(name,report['passed'],report['total'])
     reports[name]={'通过':report['passed'],'总数':report['total'],'报告':relative}
 with zipfile.ZipFile(apk) as archive:
-    for file in (source/'安卓/android/project/libs/arm64-v8a').glob('*.so'):assert archive.read('lib/arm64-v8a/'+file.name)==file.read_bytes()
+    for file in (source/'android/android/project/libs/arm64-v8a').glob('*.so'):assert archive.read('lib/arm64-v8a/'+file.name)==file.read_bytes()
     for density in ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']:
         actual=Image.open(io.BytesIO(archive.read('res/mipmap-'+density+'-v4/ic_launcher.png'))).convert('RGBA')
-        expected=Image.open(source/('安卓/android/project/res/mipmap-'+density+'/ic_launcher.png')).convert('RGBA')
+        expected=Image.open(source/('android/android/project/res/mipmap-'+density+'/ic_launcher.png')).convert('RGBA')
         assert actual.size==expected.size and actual.tobytes()==expected.tobytes()
 def digest(file):
     with file.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
@@ -47,8 +47,6 @@ shutil.copy2(exe,active)
 for old in (workspace/'安卓').glob('wushiZIP-*.apk'):
     if old.name!=apk.name:backup(old,'安卓')
 shutil.copy2(apk,workspace/'安卓'/apk.name)
-for old in source.glob('wushiZIP-*-源代码.zip'):
-    if old.name!='wushiZIP-1.4.0-源代码.zip':backup(old,'源代码')
 for old in (workspace/'PC').glob('更新说明*.txt'):
     if '1.4.0' not in old.name:backup(old,'说明')
 
@@ -144,30 +142,35 @@ Windows自解压EXE只能在Windows运行。
 
 '''+formats
 source_readme='''wushiZIP 1.4.0 源代码
-PC/是WPF与Windows核心；安卓/android/project/是Android界面及Java核心；图标/保留用户提供的图。
-第三方/含PeaZip、ZPAQ、LPAQ、PAQ对应源码；安卓/android/native/与enc-src/含7-Zip ZS和SSE源码。
-Windows运行构建PC.ps1，需要.NET9 SDK与JDK，输出到上级缓存/构建。
-Android运行安卓/android/build_android.py --sdk "SDK目录" --build-dir "新的空构建目录"。
+PC/是WPF与Windows核心；android/android/project/是Android界面及Java核心；icons/保留用户提供的图。
+third-party/含PeaZip、ZPAQ、LPAQ、PAQ对应源码；android/android/native/与enc-src/含7-Zip ZS和SSE源码。
+Windows运行python scripts/build/windows.py，需要.NET9 SDK与JDK，输出到上级缓存/构建。
+Android运行android/android/build_android.py --sdk "SDK目录" --build-dir "新的空构建目录"。
 需要API35、build-tools35.0.1、NDK r26b与JDK；附带Java依赖和ARM64原生后端。
-修改后端可运行修复PAQ组件.py及安卓/android/build_extra_native.py。
-签名材料独立保管，不在源码ZIP；沿用原签名须放回安卓/android/keys。
-打包版本.py --build-dir "安卓构建目录" --pc-build-dir "PC发布目录"校验、安装本地成品、生成源码ZIP与SHA256。
-测试/含Windows与Java主机回归及发布组件检查；结果在上级缓存/验证。
+修改后端可运行scripts/dependencies/修复PAQ组件.py 及android/android/build_extra_native.py。
+签名材料独立保管，不在源码ZIP；沿用原签名须放回android/android/keys。
+python scripts/release/打包版本.py --version 1.4.0 --build-dir "安卓构建目录" --pc-build-dir "PC发布目录"校验、安装本地成品、生成源码ZIP与SHA256。
+tests/ 含Windows与Java主机回归及发布组件检查；结果在上级缓存/验证。
 源码ZIP不含私有签名、密码本、用户数据、构建缓存或旧版本ZIP。
 Windows自身MIT；Android和ENC依随附GPL-3.0；第三方许可分别保留。
 老PAQ独占临时文件与64位编译修复保存在第三方源码和修复脚本中。
 '''
-for path,text in [('PC/更新说明1.4.0.txt',updates),('PC/格式支持1.4.0.txt',formats),('PC/使用说明.txt',guide),('安卓/安卓使用说明.txt',android),('源代码/README.txt',source_readme),('源代码/PC/README-源码.txt',source_readme),('源代码/安卓/README.txt',android+'\n'+source_readme)]:
-    (workspace/path).write_text(text,encoding='utf-8')
-shutil.copy2(build/'project/assets/help.txt',source/'安卓/android/project/assets/help.txt')
+for path,text in [('PC/更新说明1.4.0.txt',updates),('PC/格式支持1.4.0.txt',formats),('PC/使用说明.txt',guide),('安卓/安卓使用说明.txt',android),('源代码/PC/README-源码.txt',source_readme),('源代码/android/README.txt',android+'\n'+source_readme)]:
+    target = source / Path(path).relative_to("源代码") if Path(path).parts[0] == "源代码" else workspace / path
+    target.write_text(text,encoding='utf-8')
+shutil.copy2(build/'project/assets/help.txt',source/'android/android/project/assets/help.txt')
 licenses=workspace/'PC/licenses/PeaZip';licenses.mkdir(parents=True,exist_ok=True);shutil.copytree(workspace/'PC/tools/peazip/res/share/copying',licenses,dirs_exist_ok=True)
-(licenses/'wushiZIP-修改说明.txt').write_text('PAQ8F/L/O/JD使用任务目录独占临时文件并修复Windows/ARM64编译；LPAQ5使用uintptr_t修复指针转换。ZPAQ使用官方7.15，原zpaqfranz.exe保留。UPX补齐官方5.3.1。对应源码和修复脚本位于源代码/第三方。\n',encoding='utf-8')
+(licenses/'wushiZIP-修改说明.txt').write_text('PAQ8F/L/O/JD使用任务目录独占临时文件并修复Windows/ARM64编译；LPAQ5使用uintptr_t修复指针转换。ZPAQ使用官方7.15，原zpaqfranz.exe保留。UPX补齐官方5.3.1。对应源码和修复脚本位于源代码/third-party。\n',encoding='utf-8')
 assert original_data==data_hashes()
 records={'版本':version,'日期':'2026-12-15','验证':reports,'证书SHA256':certificate,'签名':'APK v2/v3通过，与旧版相同','Android实机验证':False,'PC可用创建格式':30,'Android可用创建格式':26,'缺少后端':['BALZ','QUAD'],'用户数据保持一致':True,'图标':'Windows保留提供ICO；Android五种密度与源PNG像素相同','GitHub问题':[{'编号':i,'本地修复已验证':True,'URL':'https://github.com/Wugitshi/wushiZIP/issues/'+str(i)} for i in range(1,7)]}
 for path in ['缓存/验证/发布1.4.0报告.json','安卓/安卓验证报告.json']:(workspace/path).write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
 def allowed(relative):
+    if relative.parts[0] == 'artifacts':
+        return False
     return not (relative.parts[:3]==('安卓','android','keys') or relative.name in {'安卓签名备份.zip','signing.json'} or relative.suffix.lower() in {'.p12','.jks','.keystore','.pyc','.o','.obj','.class','.apk','.zip'} or any(p in {'__pycache__','.git','.nuget','bin','obj','_o','_android_arm64'} for p in relative.parts))
-archive=source/'wushiZIP-1.4.0-源代码.zip'
+archive_dir = source / 'artifacts/releases'
+archive_dir.mkdir(parents=True, exist_ok=True)
+archive = archive_dir / 'wushiZIP-1.4.0-源代码.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as zipped:
     for file in source.rglob('*'):
         relative=file.relative_to(source)

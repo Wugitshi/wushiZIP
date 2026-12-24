@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, io, json, shutil, zipfile
 from PIL import Image
 
-source = Path(__file__).resolve().parent
+source = Path(__file__).resolve().parents[2]
 workspace = source.parent
 version = '1.6.0'
 parser = argparse.ArgumentParser()
@@ -43,11 +43,11 @@ reports = {path: load_report(path) for path in report_paths}
 acceptance = json.loads((workspace / '缓存/验证/1.6.0/发布验收.json').read_text(encoding='utf-8-sig'))
 assert acceptance.get('artifacts') == {'EXE': digest(exe), 'APK': digest(apk)}, '成品已变化：请对指定EXE和APK重新运行发布验收'
 with zipfile.ZipFile(apk) as archive:
-    for file in (source / '安卓/android/project/libs/arm64-v8a').glob('*.so'):
+    for file in (source / 'android/android/project/libs/arm64-v8a').glob('*.so'):
         assert archive.read('lib/arm64-v8a/' + file.name) == file.read_bytes()
     for density in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']:
         actual = Image.open(io.BytesIO(archive.read(f'res/mipmap-{density}-v4/ic_launcher.png'))).convert('RGBA')
-        expected = Image.open(source / f'安卓/android/project/res/mipmap-{density}/ic_launcher.png').convert('RGBA')
+        expected = Image.open(source / f'android/android/project/res/mipmap-{density}/ic_launcher.png').convert('RGBA')
         assert actual.size == expected.size and actual.tobytes() == expected.tobytes()
 
 data = workspace / 'PC/data'
@@ -74,12 +74,6 @@ for old in (workspace / '安卓').glob('wushiZIP-*.apk'):
     elif digest(old) != digest(apk):
         backup(old, '安卓')
 shutil.copy2(apk, workspace / '安卓' / apk.name)
-for old in source.glob('wushiZIP-*-源代码.zip'):
-    if old.name != f'wushiZIP-{version}-源代码.zip':
-        backup(old, '源代码')
-        old.unlink()
-    else:
-        backup(old, '源代码')
 
 updates = '''wushiZIP 1.6.0 · 2026-12-15
 1. Windows按钮增加悬停及按下动画，Android使用触摸反馈。
@@ -133,32 +127,37 @@ Android8.0/API26以上、ARM64；原签名可覆盖升级。
 未连接手机实机验证，输入法、KeyStore、SAF授权与不同系统文件管理器需实机确认。
 ''' + updates + '\n' + formats
 source_readme = '''wushiZIP 1.6.0 源代码
-PC/：WPF与Windows核心。安卓/android/project/：Android界面及Java核心。图标/：用户提供原图。
-第三方/、安卓/android/native/和enc-src/：随附后端对应源码与许可。
+PC/：WPF与Windows核心。android/android/project/：Android界面及Java核心。icons/：用户提供原图。
+third-party/、android/android/native/和enc-src/：随附后端对应源码与许可。
 解压源码ZIP后，将顶层wushiZIP-源代码目录命名为“源代码”，与成品PC目录并列；构建脚本依赖此布局，缓存写入上级“缓存”目录。
-Windows：.NET9 SDK、JDK；运行构建PC.ps1，构建输出放到上级缓存目录。
+Windows：.NET9 SDK、JDK；运行python scripts/build/windows.py，构建输出放到上级缓存目录。
 完整功能与回归依赖配套PC/tools后端及媒体样例；请保留发布包中的PC目录。SharpCompress通过NuGet还原，离线需另备NuGet缓存。
-Android：运行安卓/android/build_android.py --sdk "SDK目录" --build-dir "新的空目录"，需要API35/build-tools35.0.1/JDK。
+Android：运行android/android/build_android.py --sdk "SDK目录" --build-dir "新的空目录"，需要API35/build-tools35.0.1/JDK。
 源码包含Android JAR依赖、ARM64后端、原生后端源码、测试及Directory.Build.props；Android SDK/NDK和.NET SDK需自行安装。部分原生重建脚本的NDK路径需按本机位置调整。
 修改后端时使用对应build_native.py/build_extra_native.py。沿用原签名需单独配置keys；源码ZIP不包含签名材料或密码本。
-发布1.6.0.py --build-dir "安卓构建目录" --pc-build-dir "PC发布目录"会校验新回归、证书、图标及用户数据并本地交付。
-测试/含PC、Java主机、UI及密码性能验证；结果位于上级缓存/验证/1.6.0及安卓1.6.0。
+python scripts/release/发布1.6.0.py --build-dir "安卓构建目录" --pc-build-dir "PC发布目录"会校验新回归、证书、图标及用户数据并本地交付。
+tests/ 含PC、Java主机、UI及密码性能验证；结果位于上级缓存/验证/1.6.0及安卓1.6.0。
 Android尚未手机实机验证。独立hash加密、BALZ/QUAD后端未提供；RAR/ISO/CAB等保持只读。
 '''
 for relative, content in [('PC/更新说明1.6.0.txt', updates), ('PC/格式支持1.6.0.txt', formats),
                           ('PC/使用说明.txt', guide), ('安卓/安卓使用说明.txt', android),
-                          ('源代码/README.txt', source_readme), ('源代码/PC/README-源码.txt', source_readme),
-                          ('源代码/安卓/README.txt', android + '\n' + source_readme)]:
-    (workspace / relative).write_text(content, encoding='utf-8')
-shutil.copy2(build / 'project/assets/help.txt', source / '安卓/android/project/assets/help.txt')
+                          ('源代码/PC/README-源码.txt', source_readme),
+                          ('源代码/android/README.txt', android + '\n' + source_readme)]:
+    target = source / Path(relative).relative_to("源代码") if Path(relative).parts[0] == "源代码" else workspace / relative
+    target.write_text(content, encoding='utf-8')
+shutil.copy2(build / 'project/assets/help.txt', source / 'android/android/project/assets/help.txt')
 assert data_hashes() == original_data
 
 def allowed(relative):
-    return not (relative.parts[:3] == ('安卓', 'android', 'keys') or relative.name in {'安卓签名备份.zip', 'signing.json'}
+    if relative.parts[0] == 'artifacts':
+        return False
+    return not (relative.parts[:3] == ('android', 'android', 'keys') or relative.name in {'安卓签名备份.zip', 'signing.json'}
         or relative.suffix.lower() in {'.p12', '.pfx', '.jks', '.keystore', '.pyc', '.o', '.obj', '.class', '.apk'}
-        or (relative.suffix.lower() == '.zip' and relative.parts[0] != '第三方')
+        or (relative.suffix.lower() == '.zip' and relative.parts[0] != 'third-party')
         or any(p in {'__pycache__', '.git', '.nuget', 'bin', 'obj', '_o', '_android_arm64'} for p in relative.parts))
-archive = source / f'wushiZIP-{version}-源代码.zip'
+archive_dir = source / 'artifacts/releases'
+archive_dir.mkdir(parents=True, exist_ok=True)
+archive = archive_dir / f'wushiZIP-{version}-源代码.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zipped:
     for file in source.rglob('*'):
         relative = file.relative_to(source)
@@ -167,9 +166,9 @@ with zipfile.ZipFile(archive) as zipped:
     assert zipped.testzip() is None
     assert not any('/keys/' in name or name.endswith(('.p12', '.keystore', '/signing.json')) or '安卓签名备份.zip' in name for name in zipped.namelist())
     # Preserve build configuration, test sources/dependencies and bundled third-party sources.
-    required = [file for file in source.rglob('*') if file.is_file() and
+    required = [file for file in source.rglob('*') if file.is_file() and file.relative_to(source).parts[0] != 'artifacts' and
                 (file.suffix.lower() in {'.cs', '.csproj', '.props', '.targets', '.py', '.ps1', '.java', '.c', '.cpp', '.h', '.jar', '.so'}
-                 or (file.suffix.lower() == '.zip' and file.relative_to(source).parts[0] == '第三方'))
+                 or (file.suffix.lower() == '.zip' and file.relative_to(source).parts[0] == 'third-party'))
                 and not any(part in {'bin', 'obj', '.git', '.nuget', '__pycache__', '_o', '_android_arm64'} for part in file.relative_to(source).parts)]
     names = set(zipped.namelist())
     assert all('wushiZIP-源代码/' + file.relative_to(source).as_posix() in names for file in required), '源码包遗漏构建或测试依赖'
