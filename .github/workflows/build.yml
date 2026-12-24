@@ -11,6 +11,8 @@ permissions:
 
 env:
   PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_NO_COMPILE: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
