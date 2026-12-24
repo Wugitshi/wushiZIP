@@ -8,15 +8,15 @@ fi
 xcodebuild -version
 xcrun --find clang
 dotnet --version
-ROOT="$(cd ../.. && pwd)"
-OUT="$ROOT/缓存/构建/Apple/交付"
+ROOT="$(cd .. && pwd)"
+OUT="$ROOT/artifacts/apple/dist"
 mkdir -p "$OUT"
 APP='WushiZip.App/WushiZip.App.csproj'
 dotnet restore "$APP" -p:NuGetAudit=false
 for RID in maccatalyst-arm64 maccatalyst-x64; do
   dotnet publish "$APP" -c Release -f net11.0-maccatalyst -r "$RID" \
     -p:EnableCodeSigning=false -p:CreatePackage=false -p:NuGetAudit=false -p:AppleTargetFramework=net11.0-maccatalyst
-  APP_BUNDLE="$(find "$ROOT/缓存/构建/Apple/WushiZip.App/bin/Release/net11.0-maccatalyst/$RID" -maxdepth 2 -name '*.app' -type d -print -quit)"
+  APP_BUNDLE="$(find "$ROOT/artifacts/apple/WushiZip.App/bin/Release/net11.0-maccatalyst/$RID" -maxdepth 2 -name '*.app' -type d -print -quit)"
   test -n "$APP_BUNDLE"
   test -f "$APP_BUNDLE/Contents/Info.plist"
   EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP_BUNDLE/Contents/Info.plist")"
@@ -30,12 +30,12 @@ for RID in maccatalyst-arm64 maccatalyst-x64; do
   hdiutil create -volname wushiZIP -srcfolder "$STAGE" -format UDZO -ov "$OUT/wushiZIP-$RID.dmg"
 done
 dotnet build "$APP" -c Release -f net11.0-ios -r iossimulator-arm64 -p:AppleTargetFramework=net11.0-ios -p:EnableCodeSigning=false -p:NuGetAudit=false
-SIMULATOR="$(find "$ROOT/缓存/构建/Apple/WushiZip.App/bin/Release/net11.0-ios/iossimulator-arm64" -maxdepth 2 -name '*.app' -type d -print -quit)"
+SIMULATOR="$(find "$ROOT/artifacts/apple/WushiZip.App/bin/Release/net11.0-ios/iossimulator-arm64" -maxdepth 2 -name '*.app' -type d -print -quit)"
 test -n "$SIMULATOR"
 ditto -c -k --sequesterRsrc --keepParent "$SIMULATOR" "$OUT/wushiZIP-ios-simulator-arm64.zip"
 # Device-target code still needs the owner's Apple signing identity for installation.
 dotnet publish "$APP" -c Release -f net11.0-ios -r ios-arm64 -p:AppleTargetFramework=net11.0-ios -p:EnableCodeSigning=false -p:BuildIpa=false -p:ArchiveOnBuild=false -p:NuGetAudit=false
-DEVICE="$(find "$ROOT/缓存/构建/Apple/WushiZip.App/bin/Release/net11.0-ios/ios-arm64" -maxdepth 2 -name '*.app' -type d -print -quit)"
+DEVICE="$(find "$ROOT/artifacts/apple/WushiZip.App/bin/Release/net11.0-ios/ios-arm64" -maxdepth 2 -name '*.app' -type d -print -quit)"
 test -n "$DEVICE"
 IPA_STAGE="$(mktemp -d)"
 mkdir -p "$IPA_STAGE/Payload"

@@ -1,6 +1,6 @@
 # wushiZIP Apple 端
 
-Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归档代码位于 WushiZip.Core，UI 和 Apple 文件导入/分享接口位于 WushiZip.App，并复用用户选定的应用图标。PC 版 WPF 和现有 Java/Windows 子进程后端没有被直接复用。构建中间文件和输出统一写入仓库根目录的 缓存/构建/Apple。
+Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归档代码位于 WushiZip.Core，UI 和 Apple 文件导入/分享接口位于 WushiZip.App，并复用用户选定的应用图标。PC 版 WPF 和现有 Java/Windows 子进程后端没有被直接复用。构建中间文件和输出统一写入仓库根目录的 `artifacts/apple/`。
 
 ## 当前可用范围
 
@@ -22,11 +22,10 @@ Windows 可完成 Apple 目标的托管代码编译检查；`dotnet build`/`dotn
 
 构建命令示例：
 
-    cd 源代码/Apple
+    cd Apple
     dotnet workload install maui-ios maui-maccatalyst
     bash build-apple.sh
 
 脚本目标产物：arm64/x64 Mac Catalyst .app ZIP 与 ad-hoc 签名 DMG、iOS Simulator ARM64 ZIP、iOS 真机架构未签名 IPA，及 SHA256SUMS。未签名 IPA 不能直接安装到 iPhone；正式分发和公证需要持有者的 Apple 证书与描述文件。Mac 当前不进行 Apple 公证。
 
-
-远程原生构建尚未执行：已获用户授权通过登录的浏览器运行 Actions，但浏览器控制的自动审批服务返回 404（codex-auto-review 不可用），没有读取登录会话、提交或推送代码，也没有启动工作流。目前没有新生成的可安装 Apple 包。
+GitHub Actions 的 [Build Apple 工作流](../.github/workflows/apple.yml) 在 macOS 上运行上述脚本。成功后可在该次运行的 Artifacts 区域分别下载 Mac DMG 和 iOS 真机未签名 IPA。
