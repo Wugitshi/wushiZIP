@@ -1,6 +1,6 @@
 # wushiZIP
 
-简体中文 · [English](README.en.md)
+[English](README.en.md)
 
 wushiZIP 是面向 Windows 和 Android 的压缩与解压工具。Apple 目录是跨端移植实验工程，见 [Apple 说明](Apple/README.md)。
 
@@ -12,9 +12,11 @@ Windows 应用源码在 [PC](PC/)，安装器在 [installer](installer/)，Andro
 
 ## 构建依赖
 
-- **.NET** 依赖由 NuGet 还原。
-- **归档后端**使用 [HatchZip](https://github.com/xevrion/hatchzip)。Windows 下载并校验固定版本的 CLI，Android 使用 Rust 和 NDK 从锁定源码编译 ARM64 原生库。
-- **其余构建输入**由 GitHub Actions 准备，包括固定版本的 Windows 工具、从源码编译的 RHash，以及通过 `scripts/build/build-inputs.json` 锁定并按 SHA-256 校验的旧版 Java 和 Android 原生文件。
+**.NET** 依赖由 NuGet 还原。
+
+**归档后端**使用 [HatchZip](https://github.com/xevrion/hatchzip)。Windows 下载并校验固定版本的 CLI，Android 使用 Rust 和 NDK 从锁定源码编译 ARM64 原生库。
+
+**其余构建输入**由 GitHub Actions 准备，包括固定版本的 Windows 工具、从源码编译的 RHash，以及通过 `scripts/build/build-inputs.json` 锁定并按 SHA-256 校验的旧版 Java 和 Android 原生文件。
 
 ## 归档工具
 

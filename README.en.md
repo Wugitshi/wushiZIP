@@ -1,6 +1,6 @@
 # wushiZIP
 
-[简体中文](README.md) · English
+[简体中文](README.md)
 
 wushiZIP is an archive tool for Windows and Android. The Apple directory contains an experimental port. See the [Apple build notes](Apple/README.md).
 
@@ -12,9 +12,11 @@ The Windows application is in [PC](PC/), the installer in [installer](installer/
 
 ## Build dependencies
 
-- **.NET packages** are restored through NuGet.
-- **[HatchZip](https://github.com/xevrion/hatchzip)** provides the archive backend. The Windows build downloads and verifies a pinned CLI release. The Android build compiles the ARM64 native library from pinned source using Rust and the Android NDK.
-- **Other build inputs** are prepared by GitHub Actions. The workflow fetches pinned Windows tools, builds RHash from source, and restores legacy Java and Android native inputs from the revision recorded in `scripts/build/build-inputs.json`, verifying them with SHA-256.
+**.NET packages** are restored through NuGet.
+
+**[HatchZip](https://github.com/xevrion/hatchzip)** provides the archive backend. The Windows build downloads and verifies a pinned CLI release. The Android build compiles the ARM64 native library from pinned source using Rust and the Android NDK.
+
+**Other build inputs** are prepared by GitHub Actions. The workflow fetches pinned Windows tools, builds RHash from source, and restores legacy Java and Android native inputs from the revision recorded in `scripts/build/build-inputs.json`, verifying them with SHA-256.
 
 The source tree includes third-party source, licenses, icons, and regression fixtures.
 
