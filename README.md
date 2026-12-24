@@ -1,6 +1,8 @@
-# wushiZIP
+# wushiZIP 1.7.1
 
 [English](README.en.md)
+
+当前整理版为 **1.7.1**，对应标签 [v1.7.1](https://github.com/Kinotern/wushiZIP/tree/v1.7.1)。此版本基于作者 1.7.0 源码完成目录、发布入口及云端构建整理。
 
 wushiZIP 是面向 Windows 和 Android 的压缩与解压工具。Apple 目录是跨端移植实验工程，见 [Apple 说明](Apple/README.md)。
 

@@ -81,7 +81,7 @@ internal sealed class SetupWizard : Form
 
     public SetupWizard()
     {
-        Text = "wushiZIP 1.7.0 安装向导";
+        Text = "wushiZIP 1.7.1 安装向导";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -90,7 +90,7 @@ internal sealed class SetupWizard : Form
         Font = new Font("Microsoft YaHei UI", 9F);
 
         var title = new Label { Text = "安装 wushiZIP", Font = new Font(Font.FontFamily, 20F, FontStyle.Bold), AutoSize = true, Location = new Point(28, 24) };
-        var subtitle = new Label { Text = "1.7.0 · 当前 Windows 用户安装", AutoSize = true, ForeColor = Color.DimGray, Location = new Point(30, 66) };
+        var subtitle = new Label { Text = "1.7.1 · 当前 Windows 用户安装", AutoSize = true, ForeColor = Color.DimGray, Location = new Point(30, 66) };
         Controls.Add(title); Controls.Add(subtitle);
         Controls.Add(new Label { Text = "安装位置", AutoSize = true, Location = new Point(30, 112) });
         destination.SetBounds(30, 137, 465, 30);
@@ -263,7 +263,7 @@ internal static class InstallerCore
     {
         string uninstaller = Path.Combine(root, "wushiZIP-卸载程序.exe");
         using RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallKey, true) ?? throw new IOException("无法写入当前用户卸载注册表项。");
-        key.SetValue("DisplayName", "wushiZIP 1.7.0"); key.SetValue("DisplayVersion", "1.7.0"); key.SetValue("Publisher", "wushiZIP");
+        key.SetValue("DisplayName", "wushiZIP 1.7.1"); key.SetValue("DisplayVersion", "1.7.1"); key.SetValue("Publisher", "wushiZIP");
         key.SetValue("InstallLocation", root); key.SetValue("DisplayIcon", Path.Combine(root, "wushiZIP.exe"));
         string quote = new string((char)34, 1);
         key.SetValue("UninstallString", quote + uninstaller + quote);

@@ -1,6 +1,8 @@
-# wushiZIP
+# wushiZIP 1.7.1
 
 [简体中文](README.md)
+
+The current organized version is **1.7.1**, tagged [v1.7.1](https://github.com/Kinotern/wushiZIP/tree/v1.7.1). It builds on the author’s 1.7.0 source with the repository structure, release entry points, and cloud builds organized.
 
 wushiZIP is an archive tool for Windows and Android. The Apple directory contains an experimental port. See the [Apple build notes](Apple/README.md).
 

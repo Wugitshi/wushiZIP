@@ -11,8 +11,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>wushiZIP</ApplicationTitle>
     <ApplicationId>com.wushizip.apple</ApplicationId>
-    <ApplicationDisplayVersion>1.7.0</ApplicationDisplayVersion>
-    <ApplicationVersion>172</ApplicationVersion>
+    <ApplicationDisplayVersion>1.7.1</ApplicationDisplayVersion>
+    <ApplicationVersion>173</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-maccatalyst'">17.0</SupportedOSPlatformVersion>
   </PropertyGroup>

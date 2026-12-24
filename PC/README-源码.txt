@@ -1,4 +1,4 @@
-wushiZIP 1.7.0 PC 源代码
+wushiZIP 1.7.1 PC 源代码
 PC/：WPF与Windows核心。android/android/project/：Android界面及Java核心。icons/：用户提供原图。
 third-party/、android/android/native/和enc-src/：随附后端对应源码与许可。
 以仓库根目录为工作目录。GitHub Actions 是统一构建入口，依赖与产物写入已忽略的 artifacts/。
