@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>wushiZIP-Setup</AssemblyName>
     <RootNamespace>WushiZip.Setup</RootNamespace>
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <UseAppHost>true</UseAppHost>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>

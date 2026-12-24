@@ -1,14 +1,16 @@
-# wushiZIP
+# wushiZIP 1.7.1
 
 [简体中文](README.md)
+
+The current organized version is **1.7.1**, tagged [v1.7.1](https://github.com/Kinotern/wushiZIP/tree/v1.7.1). It builds on the author’s 1.7.0 source with the repository structure, release entry points, and cloud builds organized.
 
 wushiZIP is an archive tool for Windows and Android. The Apple directory contains an experimental port. See the [Apple build notes](Apple/README.md).
 
 ## GitHub Actions
 
-Open **Actions → Build wushiZIP → Run workflow**. The workflow also runs on pushes to `master` and on pull requests. The Windows job builds the application and standalone installer, then verifies installation and upgrades in an isolated directory. The Android job follows and produces an aligned, unsigned ARM64 APK. Download the packages from the run’s **Artifacts** section.
+Open **Actions → Build wushiZIP → Run workflow**. The workflow also runs on pushes to `master` and on pull requests. Windows, Android, and Apple jobs run in parallel. Windows builds the application and standalone installer and checks installation, upgrades, and archive backends. Android builds on master use the project signing key and verify the certificate; pull requests produce aligned, unsigned APKs. Apple produces ARM64/x64 Mac DMGs and an unsigned iOS device IPA. Download individual packages from the same run’s **Artifacts** section. When all builds succeed, **wushiZIP-all-platforms** provides a combined download.
 
-The Windows application is in [PC](PC/), the installer in [installer](installer/), and the Android application in [android](android/). The scripts in [scripts/release](scripts/release/) are intended for reproducing specific historical releases.
+The Windows application is in [PC](PC/), the installer in [installer](installer/), and the Android application in [android](android/). Current development is based on the author’s 1.7.0 source. Historical versions are available through the [1.4.0](https://github.com/Wugitshi/wushiZIP/tree/1.4.0), [1.6.0](https://github.com/Wugitshi/wushiZIP/tree/1.6.0), and [1.7.0](https://github.com/Wugitshi/wushiZIP/tree/1.7.0) tags. The 1.7.0 tag also preserves earlier release and acceptance scripts.
 
 ## Build dependencies
 

@@ -1,4 +1,6 @@
-# wushiZIP Apple 端
+# wushiZIP 1.7.1 Apple 端
+
+当前显示版本为 1.7.1，iOS 与 Mac Catalyst 内部版本号为 173，对应仓库标签 v1.7.1。
 
 Apple 端采用 .NET MAUI 单项目，目标为 iOS 和 Mac Catalyst；共享归档代码位于 WushiZip.Core，UI 和 Apple 文件导入/分享接口位于 WushiZip.App，并复用用户选定的应用图标。PC 版 WPF 和现有 Java/Windows 子进程后端没有被直接复用。构建中间文件和输出统一写入仓库根目录的 `artifacts/apple/`。
 
