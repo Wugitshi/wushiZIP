@@ -55,7 +55,6 @@ jobs:
           if-no-files-found: error
 
   android:
-    needs: windows
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
@@ -98,3 +97,52 @@ jobs:
             artifacts/android/*-arm64-unsigned.apk
             artifacts/android/badging.txt
           if-no-files-found: error
+
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: Apple/global.json
+      - name: Install Apple workloads
+        working-directory: Apple
+        run: dotnet workload install maui-ios maui-maccatalyst --version 11.0.101.2
+      - name: Build native Apple packages
+        run: bash Apple/build-apple.sh
+      - name: Verify DMGs and device IPA
+        working-directory: artifacts/apple/dist
+        run: |
+          shasum -a 256 -c SHA256SUMS.txt
+          for arch in arm64 x64; do
+            hdiutil verify "wushiZIP-maccatalyst-$arch.dmg"
+          done
+          ipa=wushiZIP-ios-arm64-UNSIGNED.ipa
+          unzip -tq "$ipa"
+          unzip -p "$ipa" Payload/wushiZIP.app/Info.plist | plutil -extract CFBundleSupportedPlatforms.0 raw - | grep -Fx iPhoneOS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-mac-dmg
+          path: artifacts/apple/dist/*.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-ios-arm64-unsigned
+          path: artifacts/apple/dist/*.ipa
+          if-no-files-found: error
+
+  bundle:
+    name: Bundle all platforms
+    needs: [windows, android, apple]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v6
+        with:
+          name: wushiZIP-all-platforms
+          pattern: 'wushiZIP-*'
+          separate-directories: true

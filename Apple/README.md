@@ -28,4 +28,4 @@ Windows 可完成 Apple 目标的托管代码编译检查；`dotnet build`/`dotn
 
 脚本目标产物：arm64/x64 Mac Catalyst .app ZIP 与 ad-hoc 签名 DMG、iOS Simulator ARM64 ZIP、iOS 真机架构未签名 IPA，及 SHA256SUMS。未签名 IPA 不能直接安装到 iPhone；正式分发和公证需要持有者的 Apple 证书与描述文件。Mac 当前不进行 Apple 公证。
 
-GitHub Actions 的 [Build Apple 工作流](../.github/workflows/apple.yml) 在 macOS 上运行上述脚本。成功后可在该次运行的 Artifacts 区域分别下载 Mac DMG 和 iOS 真机未签名 IPA。
+GitHub Actions 的 [Build wushiZIP 工作流](../.github/workflows/build.yml) 在 macOS 上运行上述脚本。成功后可在该次运行的 Artifacts 区域分别下载 Mac DMG 和 iOS 真机未签名 IPA。 同一页面的 `wushiZIP-all-platforms` 包含全部平台的产物。
