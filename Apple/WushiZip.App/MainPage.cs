@@ -44,8 +44,8 @@ public sealed class MainPage : ContentPage
             extractionPassword.IsPassword = !extractionPassword.IsPassword;
             passwordVisibilityButton.Text = extractionPassword.IsPassword ? "显示" : "隐藏";
         };
-        var passwordRow = new HorizontalStackLayout { Spacing = 8, Children = { extractionPassword, passwordVisibilityButton } };
-        extractionPassword.HorizontalOptions = LayoutOptions.FillAndExpand;
+        var passwordRow = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
+        passwordRow.Add(extractionPassword, 0); passwordRow.Add(passwordVisibilityButton, 1);
         shareButton.TextColor = Color.FromArgb("#303750");
         operationButtons.AddRange(new[] { addButton, removeButton, compressButton, extractButton, shareButton });
         cancelButton.TextColor = Color.FromArgb("#303750");
@@ -119,11 +119,11 @@ public sealed class MainPage : ContentPage
         foreach (string path in inputs.ToArray())
         {
             string captured = path;
-            var row = new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center };
-            row.Children.Add(new Label { Text = Path.GetFileName(path), TextColor = Color.FromArgb("#414761"), LineBreakMode = LineBreakMode.MiddleTruncation, HorizontalOptions = LayoutOptions.FillAndExpand, VerticalOptions = LayoutOptions.Center });
+            var row = new Grid { ColumnSpacing = 8, VerticalOptions = LayoutOptions.Center, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
+            row.Add(new Label { Text = Path.GetFileName(path), TextColor = Color.FromArgb("#414761"), LineBreakMode = LineBreakMode.MiddleTruncation, VerticalOptions = LayoutOptions.Center }, 0);
             var remove = new Button { Text = "移除", FontSize = 12, Padding = new Thickness(8, 3), BackgroundColor = Color.FromArgb("#F0F1F7"), TextColor = Color.FromArgb("#424865"), CornerRadius = 8 };
             remove.Clicked += (_, _) => { inputs.Remove(captured); RefreshFileList(); };
-            row.Children.Add(remove);
+            row.Add(remove, 1);
             fileList.Children.Add(row);
         }
         if (inputs.Count == 0) fileList.Children.Add(new Label { Text = "还没有添加文件。", TextColor = Color.FromArgb("#8A8FA2") });
