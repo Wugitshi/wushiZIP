@@ -1,7 +1,7 @@
 from pathlib import Path
 import argparse, hashlib, json, os, struct, subprocess, sys, zipfile
 sys.stdout.reconfigure(encoding='utf-8')
-workspace=Path(__file__).resolve().parents[2]
+workspace=Path(__file__).resolve().parents[5]
 parser=argparse.ArgumentParser();parser.add_argument('--build-dir',type=Path,required=True);args=parser.parse_args()
 root=workspace/'缓存/验证/1.4.0';root.mkdir(parents=True,exist_ok=True)
 records=[]
@@ -12,7 +12,7 @@ apk=args.build_dir/'wushiZIP-1.4.0-arm64.apk'
 def native():
     details=[]
     with zipfile.ZipFile(apk) as archive:
-        for file in sorted((workspace/'源代码/安卓/android/project/libs/arm64-v8a').glob('*.so')):
+        for file in sorted((Path(__file__).resolve().parents[4] / 'android/android/project/libs/arm64-v8a').glob('*.so')):
             data=file.read_bytes();assert archive.read('lib/arm64-v8a/'+file.name)==data
             assert data[:6]==b'\x7fELF\x02\x01';assert struct.unpack_from('<HH',data,16)==(3,183)
             phoff=struct.unpack_from('<Q',data,32)[0];size,count=struct.unpack_from('<HH',data,54);loads=[]
@@ -23,7 +23,7 @@ def native():
             assert loads;details.append({'name':file.name,'alignment':loads,'bytes':len(data)})
     return details
 check('APK-ARM64-PIE-16KiB-and-native-source-match',native)
-ffmpeg=Path(r'D:\ffmpeg\ffmpeg-2025-09-18-git-c373636f55-full_build\bin\ffmpeg.exe')
+ffmpeg=os.environ.get('FFMPEG', 'ffmpeg')
 def media():
     files=sorted((workspace/'缓存/验证/安卓1.4.0/测试').glob('pack-*/output.*'),key=lambda p:p.stat().st_mtime,reverse=True)
     videos={}

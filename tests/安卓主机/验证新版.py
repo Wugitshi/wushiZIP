@@ -12,7 +12,7 @@ for name in ['zpaq','lpaq1','lpaq5','lpaq8','paq8f','paq8l','paq8o','paq8jd']:
     directory='zpaq' if name=='zpaq' else 'lpaq' if name.startswith('lpaq') else 'paq'
     shutil.copy2(pc/'peazip/res/bin'/directory/(name+'.exe'),tools/('lib'+name+'runner.so'))
 java=Path(r'C:\Program Files\Java\jdk-25.0.2\bin')
-classpath=os.pathsep.join(map(str,[args.build_dir/'app.jar',*(workspace/'源代码/安卓/android/project/libs').glob('*.jar')]))
+classpath=os.pathsep.join(map(str,[args.build_dir/'app.jar',*(source.parents[1] / 'android/android/project/libs').glob('*.jar')]))
 classes=root/'classes';classes.mkdir(exist_ok=True)
 subprocess.run([str(java/'javac.exe'),'-encoding','UTF-8','-cp',classpath,'-d',str(classes),str(source/'AndroidExpansion.java')],check=True)
 command=[str(java/'java.exe'),'-Dfile.encoding=UTF-8','-cp',str(classes)+os.pathsep+classpath,'AndroidExpansion',str(root/'测试'),str(tools/'7z.exe'),str(pc/'media/cover.mp4'),str(pc/'media/cover.mkv'),str(pc/'7zip/7z.sfx')]

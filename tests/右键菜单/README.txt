@@ -1,6 +1,6 @@
 Windows 右键菜单回归
 
-dotnet run --project 源代码/测试/右键菜单/ShellMenu.csproj -c Release -- 缓存/验证/右键菜单隔离验收
+dotnet run --project 源代码/tests/右键菜单/ShellMenu.csproj -c Release -- 缓存/验证/右键菜单隔离验收
 
 使用 RegLoadAppKey 创建私有测试 hive，仅在本测试进程内将 HKCU 重定向至该文件。不会修改交互用户的菜单。
 验证文件与文件夹注册、每条启动命令、重复安装、旧版错误结构迁移以及移除。

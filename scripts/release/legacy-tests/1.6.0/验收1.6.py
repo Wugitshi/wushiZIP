@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, shutil, struct, subprocess, uuid, zipfile
 from PIL import Image
 
-workspace = Path(__file__).resolve().parents[2]
+workspace = Path(__file__).resolve().parents[5]
 parser = argparse.ArgumentParser()
 parser.add_argument('--pc-build-dir', type=Path, required=True)
 parser.add_argument('--android-build-dir', type=Path, required=True)
@@ -115,7 +115,7 @@ def snapshots():
 def native_apk():
     details = []
     with zipfile.ZipFile(apk) as archive_file:
-        for file in sorted((workspace / '源代码/安卓/android/project/libs/arm64-v8a').glob('*.so')):
+        for file in sorted((Path(__file__).resolve().parents[4] / 'android/android/project/libs/arm64-v8a').glob('*.so')):
             data = file.read_bytes()
             assert archive_file.read('lib/arm64-v8a/' + file.name) == data
             assert data[:6] == b'ELF' and struct.unpack_from('<HH', data, 16) == (3, 183)
@@ -133,7 +133,7 @@ def native_apk():
         for density in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']:
             import io
             actual = Image.open(io.BytesIO(archive_file.read(f'res/mipmap-{density}-v4/ic_launcher.png'))).convert('RGBA')
-            expected = Image.open(workspace / f'源代码/安卓/android/project/res/mipmap-{density}/ic_launcher.png').convert('RGBA')
+            expected = Image.open(Path(__file__).resolve().parents[1] / f'android/android/project/res/mipmap-{density}/ic_launcher.png').convert('RGBA')
             assert actual.size == expected.size and actual.tobytes() == expected.tobytes()
     return details
 def user_data():

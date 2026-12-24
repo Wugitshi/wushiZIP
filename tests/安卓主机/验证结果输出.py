@@ -11,7 +11,7 @@ output=workspace/'缓存/验证'/('安卓输出验证-'+uuid.uuid4().hex)
 classes=output/'classes'
 classes.mkdir(parents=True)
 java=Path(os.environ.get('JAVA_HOME',r'C:\Program Files\Java\jdk-25.0.2'))/'bin'
-classpath=os.pathsep.join(map(str,[args.build_dir.resolve()/'app.jar',*(workspace/'源代码/安卓/android/project/libs').glob('*.jar')]))
+classpath=os.pathsep.join(map(str,[args.build_dir.resolve()/'app.jar',*(source.parents[1] / 'android/android/project/libs').glob('*.jar')]))
 
 def run(arguments):
     result=subprocess.run(list(map(str,arguments)),capture_output=True,text=True,encoding='utf-8',errors='replace')

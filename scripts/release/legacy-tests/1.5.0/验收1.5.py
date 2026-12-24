@@ -8,7 +8,7 @@ import uuid
 import winreg
 from PIL import Image
 
-workspace = Path(__file__).resolve().parents[2]
+workspace = Path(__file__).resolve().parents[5]
 root = workspace / '缓存/验证/1.5.0'
 root.mkdir(parents=True, exist_ok=True)
 work = root / ('正式成品-' + uuid.uuid4().hex)

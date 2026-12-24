@@ -11,7 +11,7 @@ using WushiZip;
 
 class Program
 {
-    static readonly string workspace=@"D:\jiebao\wushiZIP",root=Path.Combine(workspace,"缓存","验证","1.5.0"),tools=Path.Combine(workspace,"PC","tools");
+    static readonly string workspace=Path.GetFullPath(Environment.GetEnvironmentVariable("WUSHIZIP_LEGACY_WORKSPACE") ?? ".."),root=Path.Combine(workspace,"缓存","验证","1.5.0"),tools=Path.Combine(workspace,"PC","tools");
     static readonly List<object> records=[];static int failed;static string input="",file="";static byte[] data=[];
     static string Fresh(string name){string folder=Path.Combine(root,name+"-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);return folder;}
     static ArchiveFormat Format(string id)=>CompressionEngine.Formats.Single(format=>format.Id==id);

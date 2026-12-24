@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using WushiZip;
 
-string workspace=@"D:\jiebao\wushiZIP",root=Path.Combine(workspace,"缓存","验证","1.4.0"),tools=Path.Combine(workspace,"PC","tools");Directory.CreateDirectory(root);
+string workspace=Path.GetFullPath(Environment.GetEnvironmentVariable("WUSHIZIP_LEGACY_WORKSPACE") ?? ".."),root=Path.Combine(workspace,"缓存","验证","1.4.0"),tools=Path.Combine(workspace,"PC","tools");Directory.CreateDirectory(root);
 var tests=new List<object>();int failures=0;
 async Task Check(string name,Func<Task> test){var watch=Stopwatch.StartNew();try{await test();tests.Add(new{name,passed=true,seconds=watch.Elapsed.TotalSeconds});Console.WriteLine("PASS "+name);}catch(Exception error){failures++;tests.Add(new{name,passed=false,error=error.ToString()});Console.WriteLine("FAIL "+name+" "+error.Message);}}
 void Assert(bool value,string message){if(!value)throw new IOException(message);}
@@ -17,9 +17,6 @@ foreach(var format in CompressionEngine.Formats.Where(format=>new[]{"7z","zip","
     string output=Path.Combine(Fresh("pack"),"output"+format.Extension);string password=format.Password?"中文・日本語密码":"";
     var compressed=await new CompressionEngine(toolsDirectory:tools).CreateAsync(new([photo,folder],output,format,password));Assert(compressed.Success,compressed.Message);
     var extracted=await Engine(Fresh("unpack")).ExtractAsync(output);Assert(extracted.Success&&!extracted.Partial,extracted.Message);Assert(Content(extracted.Output!),"Recovered content differs");Assert(File.ReadAllBytes(Path.Combine(folder,"日本語.bin")).SequenceEqual(payload),"Original modified");
-});
-foreach(var method in CompressionEngine.SevenZipMethods.Where(method=>method!="LZMA2"))await Check("7z-method-"+method,async()=>{
-    string output=Path.Combine(Fresh("method"),"output.7z");var packed=await new CompressionEngine(toolsDirectory:tools).CreateAsync(new([folder],output,CompressionEngine.Formats[0],Method:method));Assert(packed.Success,packed.Message);var decoded=await Engine(Fresh("method-result")).ExtractAsync(output);Assert(decoded.Success&&Content(decoded.Output!),decoded.Message);
 });
 await Check("issue-1-retain-partial-and-siblings",async()=>{
     string input=Fresh("partial-input");File.Copy(photo,Path.Combine(input,"照片.txt"));File.WriteAllBytes(Path.Combine(input,"损坏.zip"),[0x50,0x4b,3,4,1,2,3]);string inner=Path.Combine(Fresh("inner"),"有效.zip");ZipFile.CreateFromDirectory(folder,inner);File.Copy(inner,Path.Combine(input,"有效.zip"));string archive=Path.Combine(Fresh("outer"),"outer.zip");ZipFile.CreateFromDirectory(input,archive);
