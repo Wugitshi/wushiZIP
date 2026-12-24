@@ -1,0 +1,89 @@
+name: Build wushiZIP
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Add MinGW to PATH
+        shell: msys2 {0}
+        run: cygpath -w /ucrt64/bin >> "$GITHUB_PATH"
+      - name: Restore pinned Windows build inputs
+        run: python scripts/build/restore_inputs.py windows
+      - name: Build application and installer
+        run: python scripts/build/windows.py
+      - name: Verify standalone installer
+        run: python scripts/diagnostics/check_installer.py --build artifacts/windows --output artifacts/install-check
+      - name: Verify installed archive backends
+        run: python tests/归档增强/验证安装后归档后端.py --installed-root artifacts/install-check/installed --scratch artifacts/archive-check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-windows-x64
+          path: artifacts/windows/
+          if-no-files-found: error
+
+  android:
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK components
+        shell: cmd
+        run: sdkmanager.bat --sdk_root="%ANDROID_HOME%" "platforms;android-35" "build-tools;35.0.1" "ndk;30.0.16248370"
+      - name: Set up Rust for Android
+        run: rustup toolchain install 1.98.1 --profile minimal --target aarch64-linux-android
+      - name: Build HatchZip Android native library
+        shell: cmd
+        run: python scripts/build/android_native.py --ndk "%ANDROID_HOME%/ndk/30.0.16248370" --output artifacts/android-native/libhatchzip_android.so
+      - name: Restore pinned Android build inputs
+        run: python scripts/build/restore_inputs.py android
+      - name: Build and verify unsigned APK
+        shell: cmd
+        run: python android/android/build_android.py --sdk "%ANDROID_HOME%" --build-dir artifacts/android --hatchzip-library artifacts/android-native/libhatchzip_android.so --unsigned
+      - uses: actions/upload-artifact@v6
+        with:
+          name: wushiZIP-android-arm64-unsigned
+          path: |
+            artifacts/android/*-arm64-unsigned.apk
+            artifacts/android/badging.txt
+          if-no-files-found: error

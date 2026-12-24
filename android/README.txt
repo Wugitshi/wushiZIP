@@ -17,21 +17,21 @@ ENC 兼容说明
 本版本参考了用户提供的 ZArchiver 与 ENC 应用的格式行为，用于兼容性设计；没有把第三方 APK 或闭源代码打包进 wushiZIP。不同应用的私有变体、错误密码和损坏卷仍可能无法互操作。
 
 构建与验证
-源码位置：源代码/安卓/。运行 android/build_android.py --sdk "SDK目录" --build-dir "新的空目录"，需要 Android API 35、Build Tools 35.0.1 和 JDK。
+源码位置：源代码/android/。运行 android/build_android.py --sdk "SDK目录" --build-dir "新的空目录" --hatchzip-library "ARM64 JNI 库路径"，需要 Android API 35、Build Tools 35.0.1 和 JDK。
 本次修复沿用 1.7.0 版本名，内部版本号为 171，沿用原签名。结果输出专项主机回归 16/16 通过，覆盖实际 ZIP 解压、分卷、中文/日文目录、导出中断、空间不足、写入不完整、重试和列表移除；APK 完成编译、签名、zipalign、badging 检查。
 未连接 Android 实机验证，SAF 授权、KeyStore、输入法和不同文件管理器行为需在实机确认。此前版本的其他验证记录见安卓验证报告.json，本次未重新运行。
 
 wushiZIP 1.7.0 源代码
 
 PC/：WPF 主程序、压缩/解压、校验码、右键菜单和正式安装器。
-PC安装器/：WinForms 安装向导源码，包含安装、卸载、快捷方式和当前用户右键菜单注册。
-安卓/android/project/：Android 界面及 Java 核心；android/native/ 和 enc-src/：本地后端源码。
+installer/：WinForms 安装向导源码，包含安装、卸载、快捷方式和当前用户右键菜单注册。
+android/android/project/：Android 界面及 Java 核心；android/native/ 和 enc-src/：本地后端源码。
 Apple/：跨端移植实验工程与构建说明。
-第三方/：随附后端对应源码与许可。图标/：用户提供的 Windows 与 Android 图标。
+third-party/：随附后端对应源码与许可。icons/：用户提供的 Windows 与 Android 图标。
 
-Windows 构建：需要 .NET 9 SDK，运行 构建PC.ps1；输出写入上级缓存目录。
+Windows 构建：需要 .NET 9 SDK，运行 python scripts/build/windows.py；输出写入上级缓存目录。
 PC 安装器构建：需要 .NET 11 Windows Desktop SDK/Runtime，运行 创建PC安装程序.ps1。当前发布的安装器是带安装向导的正式安装程序，不是自解压归档；安装器 EXE、wushiZIP-Setup.dll、wushiZIP-Setup.deps.json 和 wushiZIP-Setup.runtimeconfig.json 必须放在同一目录。
-Android 构建：运行 安卓/android/build_android.py --sdk "SDK目录" --build-dir "新的空目录"，需要 API35、Build Tools 35.0.1 和 JDK。
+Android 构建：运行 android/android/build_android.py --sdk "SDK目录" --build-dir "新的空目录" --hatchzip-library "ARM64 JNI 库路径"，需要 API35、Build Tools 35.0.1 和 JDK。
 
 源码 ZIP 不包含签名材料、密码本、用户数据、APK、构建缓存或 bin/obj。沿用 Android 原签名须单独配置 keys。完整功能需要发布包中的 PC/tools、licenses 和测试组件。
 

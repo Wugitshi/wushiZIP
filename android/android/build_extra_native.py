@@ -3,7 +3,7 @@ import concurrent.futures,json,subprocess,urllib.request,zipfile,sys
 sys.stdout.reconfigure(encoding='utf-8')
 root=Path(__file__).resolve().parent
 workspace=root.parents[2]
-third=workspace/'源代码/第三方'
+third=root.parents[1]/'third-party'
 cache=workspace/'缓存/构建/安卓额外后端';cache.mkdir(parents=True,exist_ok=True)
 downloads=workspace/'缓存/下载组件'
 for name in ['lpaq8','zpaq715']:

@@ -3,8 +3,6 @@ from pathlib import Path
 import hashlib,json,os,shutil,subprocess,sys,time
 
 ROOT=Path(__file__).resolve().parent
-WORK=ROOT.parent
-ORIGINAL=WORK/'sources'/'7-Zip-zstd-master'
 SOURCE=ROOT/'native'/'7-Zip-zstd'
 SDK=ROOT/'sdk'
 NDK=SDK/'android-ndk-r26b'
@@ -28,10 +26,6 @@ strip=toolchain/'bin'/'llvm-strip.exe'
 for binary in (make,clang,clangxx,readelf,strip):
     if not binary.exists():fail('Missing NDK build tool: '+str(binary))
 
-SOURCE.parent.mkdir(parents=True,exist_ok=True)
-if not (SOURCE/'.wushi-source-copy').exists():
-    shutil.copytree(ORIGINAL,SOURCE,dirs_exist_ok=True)
-    (SOURCE/'.wushi-source-copy').write_text(str(ORIGINAL),encoding='utf-8')
 bundle=SOURCE/'CPP'/'7zip'/'Bundles'/'Alone2'
 objects=bundle/'_android_arm64'
 objects.mkdir(exist_ok=True)
@@ -111,7 +105,7 @@ manifest={
     'path':str(TARGET),'bytes':TARGET.stat().st_size,
     'sha256':hashlib.sha256(TARGET.read_bytes()).hexdigest(),
     'elapsedSeconds':round(time.monotonic()-started,1),
-    'source':str(ORIGINAL),'sourceCopy':str(SOURCE),
+    'source':str(SOURCE),
     'ndk':'r26b / 26.1.10909125',
     'command':args,'verified':['ELF AArch64','PIE','Android linker64','static libc++','non-executable stack','16 KiB LOAD alignment'],
     'neededLibraries':['libdl.so','libm.so','libc.so'],
