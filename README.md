@@ -6,9 +6,9 @@ wushiZIP 是面向 Windows 和 Android 的压缩与解压工具。Apple 目录�
 
 ## GitHub Actions
 
-提交进入 GitHub 后，打开 **Actions → Build wushiZIP → Run workflow**。工作流也在推送到 `master` 或开启拉取请求时运行。Windows 作业先生成主程序和单文件安装器，并在隔离目录测试安装和升级。Android 作业随后生成对齐的 ARM64 未签名 APK。下载物在运行页面的 **Artifacts** 区域。
+提交进入 GitHub 后，打开 **Actions → Build wushiZIP → Run workflow**。工作流也在推送到 `master` 或开启拉取请求时运行。Windows、Android 和 Apple 作业并行运行。Windows 生成主程序和单文件安装器，并测试安装、升级与归档后端。master 的 Android 包沿用项目签名并核验证书，PR 生成对齐的未签名 APK。Apple 生成 ARM64/x64 Mac DMG 和 iOS 真机未签名 IPA。各平台产物出现在同一次运行页面的 **Artifacts** 区域；全部构建成功后，另提供 **wushiZIP-all-platforms** 合集。
 
-Windows 应用源码在 [PC](PC/)，安装器在 [installer](installer/)，Android 源码在 [android](android/)。历史发布入口保留在 [scripts/release](scripts/release/)，只有明确选定已有版本时才执行历史发布流程。
+Windows 应用源码在 [PC](PC/)，安装器在 [installer](installer/)，Android 源码在 [android](android/)。当前开发基于作者 1.7.0 源码。历史版本可通过 [1.4.0](https://github.com/Wugitshi/wushiZIP/tree/1.4.0)、[1.6.0](https://github.com/Wugitshi/wushiZIP/tree/1.6.0) 和 [1.7.0](https://github.com/Wugitshi/wushiZIP/tree/1.7.0) 标签查阅；1.7.0 标签中也保存了早期发布及验收脚本。
 
 ## 构建依赖
 
