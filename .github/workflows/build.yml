@@ -70,8 +70,17 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Install Android SDK components
-        shell: cmd
-        run: sdkmanager.bat --sdk_root="%ANDROID_HOME%" "platforms;android-35" "build-tools;35.0.1" "ndk;30.0.16248370"
+        shell: pwsh
+        run: |
+          $sdkRoot = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }
+          if (-not $sdkRoot) { throw 'Android SDK is missing from the runner.' }
+          $sdkManager = Join-Path $sdkRoot 'cmdline-tools/latest/bin/sdkmanager.bat'
+          if (-not (Test-Path -LiteralPath $sdkManager -PathType Leaf)) {
+            throw "Android SDK manager is missing: $sdkManager"
+          }
+          & $sdkManager "--sdk_root=$sdkRoot" --install 'platforms;android-35' 'build-tools;35.0.1' 'ndk;30.0.16248370'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "ANDROID_HOME=$sdkRoot" >> $env:GITHUB_ENV
       - name: Set up Rust for Android
         run: rustup toolchain install 1.98.1 --profile minimal --target aarch64-linux-android
       - name: Build HatchZip Android native library
